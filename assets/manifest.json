@@ -1,0 +1,498 @@
+{
+ "version": 1,
+ "tile": 64,
+ "assets": {
+  "tiles": [
+   {
+    "id": "grass",
+    "path": "assets/img/tiles/grass.png",
+    "label": "草地",
+    "size": 64,
+    "transparent": false
+   },
+   {
+    "id": "grass_winter",
+    "path": "assets/img/tiles/grass_winter.png",
+    "label": "冬の草地",
+    "size": 64,
+    "transparent": false
+   },
+   {
+    "id": "sand",
+    "path": "assets/img/tiles/sand.png",
+    "label": "砂浜",
+    "size": 64,
+    "transparent": false
+   },
+   {
+    "id": "marsh",
+    "path": "assets/img/tiles/marsh.png",
+    "label": "湿地",
+    "size": 64,
+    "transparent": false
+   },
+   {
+    "id": "stream",
+    "path": "assets/img/tiles/stream.png",
+    "label": "小川",
+    "size": 64,
+    "transparent": false
+   },
+   {
+    "id": "water",
+    "path": "assets/img/tiles/water.png",
+    "label": "海",
+    "size": 64,
+    "transparent": false
+   },
+   {
+    "id": "mountain_floor",
+    "path": "assets/img/tiles/mountain_floor.png",
+    "label": "岩山の地面",
+    "size": 64,
+    "transparent": false
+   },
+   {
+    "id": "farm_soil",
+    "path": "assets/img/tiles/farm_soil.png",
+    "label": "畑の土",
+    "size": 64,
+    "transparent": false
+   },
+   {
+    "id": "stockpile",
+    "path": "assets/img/tiles/stockpile.png",
+    "label": "倉庫の床",
+    "size": 64,
+    "transparent": false
+   }
+  ],
+  "terrain": [
+   {
+    "id": "tree",
+    "path": "assets/img/terrain/tree.png",
+    "label": "木",
+    "size": 64,
+    "transparent": true
+   },
+   {
+    "id": "tree_winter",
+    "path": "assets/img/terrain/tree_winter.png",
+    "label": "冬の木",
+    "size": 64,
+    "transparent": true
+   },
+   {
+    "id": "stump",
+    "path": "assets/img/terrain/stump.png",
+    "label": "切り株",
+    "size": 64,
+    "transparent": true
+   },
+   {
+    "id": "rock",
+    "path": "assets/img/terrain/rock.png",
+    "label": "岩",
+    "size": 64,
+    "transparent": true
+   },
+   {
+    "id": "ore",
+    "path": "assets/img/terrain/ore.png",
+    "label": "鉄鉱石の岩",
+    "size": 64,
+    "transparent": true
+   },
+   {
+    "id": "crop_sprout",
+    "path": "assets/img/terrain/crop_sprout.png",
+    "label": "芽",
+    "size": 64,
+    "transparent": true
+   },
+   {
+    "id": "crop_growing",
+    "path": "assets/img/terrain/crop_growing.png",
+    "label": "育ち中",
+    "size": 64,
+    "transparent": true
+   },
+   {
+    "id": "crop_ripe",
+    "path": "assets/img/terrain/crop_ripe.png",
+    "label": "実り",
+    "size": 64,
+    "transparent": true
+   }
+  ],
+  "buildings": [
+   {
+    "id": "wall_wood",
+    "path": "assets/img/buildings/wall_wood.png",
+    "label": "木の壁",
+    "size": 64,
+    "transparent": true
+   },
+   {
+    "id": "wall_stone",
+    "path": "assets/img/buildings/wall_stone.png",
+    "label": "石の壁",
+    "size": 64,
+    "transparent": true
+   },
+   {
+    "id": "door",
+    "path": "assets/img/buildings/door.png",
+    "label": "扉",
+    "size": 64,
+    "transparent": true
+   },
+   {
+    "id": "bed",
+    "path": "assets/img/buildings/bed.png",
+    "label": "寝台",
+    "size": 64,
+    "transparent": true
+   },
+   {
+    "id": "fire",
+    "path": "assets/img/buildings/fire.png",
+    "label": "暖炉(焚き火)",
+    "size": 64,
+    "transparent": true
+   },
+   {
+    "id": "fire_out",
+    "path": "assets/img/buildings/fire_out.png",
+    "label": "消えた暖炉",
+    "size": 64,
+    "transparent": true
+   },
+   {
+    "id": "stove",
+    "path": "assets/img/buildings/stove.png",
+    "label": "料理台",
+    "size": 64,
+    "transparent": true
+   },
+   {
+    "id": "rtable",
+    "path": "assets/img/buildings/rtable.png",
+    "label": "研究台",
+    "size": 64,
+    "transparent": true
+   },
+   {
+    "id": "smoke",
+    "path": "assets/img/buildings/smoke.png",
+    "label": "燻製棚",
+    "size": 64,
+    "transparent": true
+   },
+   {
+    "id": "smelter",
+    "path": "assets/img/buildings/smelter.png",
+    "label": "溶鉱炉",
+    "size": 64,
+    "transparent": true
+   },
+   {
+    "id": "post",
+    "path": "assets/img/buildings/post.png",
+    "label": "看守の詰所",
+    "size": 64,
+    "transparent": true
+   },
+   {
+    "id": "table",
+    "path": "assets/img/buildings/table.png",
+    "label": "テーブル",
+    "size": 64,
+    "transparent": true
+   },
+   {
+    "id": "chair",
+    "path": "assets/img/buildings/chair.png",
+    "label": "椅子",
+    "size": 64,
+    "transparent": true
+   },
+   {
+    "id": "pot",
+    "path": "assets/img/buildings/pot.png",
+    "label": "鉢植え",
+    "size": 64,
+    "transparent": true
+   }
+  ],
+  "items": [
+   {
+    "id": "wood",
+    "path": "assets/img/items/wood.png",
+    "label": "木材",
+    "size": 64,
+    "transparent": true
+   },
+   {
+    "id": "stone",
+    "path": "assets/img/items/stone.png",
+    "label": "石",
+    "size": 64,
+    "transparent": true
+   },
+   {
+    "id": "ore",
+    "path": "assets/img/items/ore.png",
+    "label": "鉄鉱石",
+    "size": 64,
+    "transparent": true
+   },
+   {
+    "id": "grain",
+    "path": "assets/img/items/grain.png",
+    "label": "穀物",
+    "size": 64,
+    "transparent": true
+   },
+   {
+    "id": "fish",
+    "path": "assets/img/items/fish.png",
+    "label": "魚",
+    "size": 64,
+    "transparent": true
+   },
+   {
+    "id": "meal",
+    "path": "assets/img/items/meal.png",
+    "label": "食事",
+    "size": 64,
+    "transparent": true
+   },
+   {
+    "id": "smoked",
+    "path": "assets/img/items/smoked.png",
+    "label": "燻製",
+    "size": 64,
+    "transparent": true
+   },
+   {
+    "id": "iron",
+    "path": "assets/img/items/iron.png",
+    "label": "鉄",
+    "size": 64,
+    "transparent": true
+   }
+  ],
+  "people": [
+   {
+    "id": "colonist_a",
+    "path": "assets/img/people/colonist_a.png",
+    "label": "入植者(男)",
+    "size": 64,
+    "transparent": true
+   },
+   {
+    "id": "colonist_b",
+    "path": "assets/img/people/colonist_b.png",
+    "label": "入植者(女)",
+    "size": 64,
+    "transparent": true
+   },
+   {
+    "id": "colonist_c",
+    "path": "assets/img/people/colonist_c.png",
+    "label": "入植者(年配)",
+    "size": 64,
+    "transparent": true
+   },
+   {
+    "id": "colonist_downed",
+    "path": "assets/img/people/colonist_downed.png",
+    "label": "倒れた入植者",
+    "size": 64,
+    "transparent": true
+   },
+   {
+    "id": "guard",
+    "path": "assets/img/people/guard.png",
+    "label": "看守",
+    "size": 64,
+    "transparent": true
+   },
+   {
+    "id": "bandit",
+    "path": "assets/img/people/bandit.png",
+    "label": "山賊",
+    "size": 64,
+    "transparent": true
+   },
+   {
+    "id": "islander",
+    "path": "assets/img/people/islander.png",
+    "label": "島の先住民",
+    "size": 64,
+    "transparent": true
+   },
+   {
+    "id": "pirate",
+    "path": "assets/img/people/pirate.png",
+    "label": "海賊(銃)",
+    "size": 64,
+    "transparent": true
+   },
+   {
+    "id": "pirate_club",
+    "path": "assets/img/people/pirate_club.png",
+    "label": "海賊(棍棒)",
+    "size": 64,
+    "transparent": true
+   },
+   {
+    "id": "soldier",
+    "path": "assets/img/people/soldier.png",
+    "label": "懲罰兵",
+    "size": 64,
+    "transparent": true
+   }
+  ],
+  "ui": [
+   {
+    "id": "tribute",
+    "path": "assets/img/ui/tribute.png",
+    "label": "納め",
+    "size": 96,
+    "transparent": true
+   },
+   {
+    "id": "pardon",
+    "path": "assets/img/ui/pardon.png",
+    "label": "恩赦",
+    "size": 96,
+    "transparent": true
+   },
+   {
+    "id": "suspicion",
+    "path": "assets/img/ui/suspicion.png",
+    "label": "疑い",
+    "size": 96,
+    "transparent": true
+   },
+   {
+    "id": "ship",
+    "path": "assets/img/ui/ship.png",
+    "label": "船",
+    "size": 96,
+    "transparent": true
+   },
+   {
+    "id": "cache",
+    "path": "assets/img/ui/cache.png",
+    "label": "隠し場所",
+    "size": 96,
+    "transparent": true
+   }
+  ],
+  "scenes": [
+   {
+    "id": "title",
+    "path": "assets/img/scenes/title.png",
+    "label": "タイトル",
+    "size": [
+     1170,
+     1755
+    ],
+    "transparent": false
+   },
+   {
+    "id": "spring_ship",
+    "path": "assets/img/scenes/spring_ship.png",
+    "label": "春の船",
+    "size": [
+     1170,
+     1755
+    ],
+    "transparent": false
+   },
+   {
+    "id": "autumn_ship",
+    "path": "assets/img/scenes/autumn_ship.png",
+    "label": "秋の船",
+    "size": [
+     1170,
+     1755
+    ],
+    "transparent": false
+   },
+   {
+    "id": "raid",
+    "path": "assets/img/scenes/raid.png",
+    "label": "襲撃",
+    "size": [
+     1170,
+     1755
+    ],
+    "transparent": false
+   },
+   {
+    "id": "punishment",
+    "path": "assets/img/scenes/punishment.png",
+    "label": "懲罰隊",
+    "size": [
+     1170,
+     1755
+    ],
+    "transparent": false
+   },
+   {
+    "id": "route_choice",
+    "path": "assets/img/scenes/route_choice.png",
+    "label": "道の選択",
+    "size": [
+     1170,
+     1755
+    ],
+    "transparent": false
+   },
+   {
+    "id": "end_pardon",
+    "path": "assets/img/scenes/end_pardon.png",
+    "label": "恩赦の結末",
+    "size": [
+     1170,
+     1755
+    ],
+    "transparent": false
+   },
+   {
+    "id": "end_indep",
+    "path": "assets/img/scenes/end_indep.png",
+    "label": "独立の結末",
+    "size": [
+     1170,
+     1755
+    ],
+    "transparent": false
+   },
+   {
+    "id": "end_bandit",
+    "path": "assets/img/scenes/end_bandit.png",
+    "label": "山賊の結末",
+    "size": [
+     1170,
+     1755
+    ],
+    "transparent": false
+   },
+   {
+    "id": "end_wipe",
+    "path": "assets/img/scenes/end_wipe.png",
+    "label": "全滅",
+    "size": [
+     1170,
+     1755
+    ],
+    "transparent": false
+   }
+  ]
+ }
+}
