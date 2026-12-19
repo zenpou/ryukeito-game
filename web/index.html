@@ -294,7 +294,7 @@ table.t th{color:var(--muted);font-weight:400}
   <div id="stage">
     <canvas id="cv"></canvas>
     <div id="topstack"><div id="goal" hidden></div><div id="toasts"></div></div>
-    <div id="dock"><div id="planBar" hidden><button id="undoBtn" aria-label="元に戻す"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/></svg>戻す</button><span id="planText"></span><button id="planClear" aria-label="予定を全部やめる">✕</button><button id="planGo">着工</button></div><div id="hint" hidden><span id="hintText"></span><button id="hintOk" hidden>ここに置く</button><button id="hintDone">完了</button></div></div>
+    <div id="dock"><div id="planBar" hidden><button id="undoBtn" aria-label="元に戻す"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/></svg><b id="undoLabel">戻す</b></button><span id="planText"></span><button id="planClear" aria-label="予定を全部やめる">✕</button><button id="planGo">着工</button></div><div id="hint" hidden><span id="hintText"></span><button id="hintOk" hidden>ここに置く</button><button id="hintDone">完了</button></div></div>
     <div id="info" hidden></div>
     <div id="miniWrap"><button id="miniBtn" aria-expanded="false">全体図</button><canvas id="mini" width="128" height="256" hidden aria-label="島の全体図。タップした場所へ地図が動く"></canvas></div>
   </div>
@@ -2051,12 +2051,16 @@ function undo(){const u=undoStack.pop();if(!u)return;
     for(const p of u.plans)if(!planAt(p.x,p.y)&&!bldAt[idx(p.x,p.y)])plans.push(p);
     toast(`着工を取りやめて予定に戻した${kept?`(建ち終わった${kept}件はそのまま)`:''}`,'')}
   buildHint()}
+// 予定の中身を「木の壁18・扉1」のように短く
+function planSummary(list){const n={};for(const p of list)n[p.t]=(n[p.t]||0)+1;return Object.entries(n).map(([t,k])=>BDEF[t].n+k).join('・')}
 function leaveBuild(){if(plans.length)commitPlans()}
 function costText(c,mul=1){return Object.entries(c).map(([a,n])=>ITEMS[a].n+n*mul).join('、')}
 function planBar(){const bar=$('planBar');if(tool!=='build'||(!plans.length&&!undoStack.length)){bar.hidden=true;return}bar.hidden=false;
-  $('undoBtn').disabled=!undoStack.length;$('planClear').hidden=$('planGo').hidden=!plans.length;
+  // 戻すボタンには、押すと何が戻るかを書く(着工した後は「着工を取消」と、その中身)
+  const top=undoStack[undoStack.length-1];$('undoBtn').disabled=!top;$('planClear').hidden=$('planGo').hidden=!plans.length;
+  $('undoLabel').textContent=!top||top.k==='plan'?'戻す':top.k==='clear'?'予定を戻す':'着工を取消';$('undoBtn').setAttribute('aria-label',top&&top.k==='commit'?'直前の着工を取り消して予定に戻す':'元に戻す');
   const cost={};for(const p of plans)for(const [a,n] of Object.entries(BDEF[p.t].cost))cost[a]=(cost[a]||0)+n;
-  $('planText').innerHTML=plans.length?`<b>予定 ${plans.length}件</b><small>${costText(cost)||'資材なし'}</small>`:'<small>着工した設計図も戻せる</small>';
+  $('planText').innerHTML=plans.length?`<b>予定 ${plans.length}件</b><small>${costText(cost)||'資材なし'}</small>`:top&&top.k==='commit'?`<b>直前の着工: ${planSummary(top.plans)}</b><small>取り消すと予定に戻る(建ち終わった分はそのまま)</small>`:'<small>前の操作を戻せる</small>';
   $('planGo').textContent=`着工`}
 function buildHint(){ // 建築中の下の帯
   planBar();if(tool!=='build'||!buildType){$('hintOk').hidden=true;return}
