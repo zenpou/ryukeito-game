@@ -1,10 +1,10 @@
 <!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>流刑島</title>
-<meta name="claude:search" content="流刑島は、縦持ちで遊ぶコロニー経営シミュレーションゲーム。流刑地の島で囚人たちに伐採・建築・畑・狩りを指示し、秋の船に納めを渡しながら5年を生き延び、恩赦・独立・山賊・船での脱出のどれかの結末を目指す。ドット絵の見下ろし地図と、下に並ぶ道具のボタンで操作する。コロニーシム、開拓シミュレーション。">
+<meta name="claude:search" content="流刑島は、スマホ・タブレット・PCで遊べるコロニー経営シミュレーションゲーム。流刑地の島で囚人たちに伐採・建築・畑・狩りを指示し、秋の船に納めを渡しながら5年を生き延び、恩赦・独立・山賊・船での脱出のどれかの結末を目指す。ドット絵の見下ろし地図と、下に並ぶ道具のボタンで操作する。コロニーシム、開拓シミュレーション。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=Shippori+Mincho+B1:wght@600;800&display=swap">
 <style>
-/* 縦持ち1画面: 上に暦とゲージ、中央にマップ、下に道具。暗い港町のインクと羊皮紙。 */
+/* 基本は縦持ち1画面: 上に暦とゲージ、中央にマップ、下に道具。横長と大画面は末尾の「画面の形ごとの配置」で変える。暗い港町のインクと羊皮紙。 */
 :root{
   --ink:#121518; --panel:#1b1f23; --panel2:#23282d; --line:#353c43;
   --fg:#e7e1d4; --muted:#9a9488; --parch:#d9c7a0;
@@ -157,6 +157,86 @@ table.t th{color:var(--muted);font-weight:400}
 #toolsWrap{position:relative;flex:none}
 #toolsWrap::after{content:"›";position:absolute;top:0;right:0;bottom:0;width:34px;display:flex;align-items:center;justify-content:flex-end;padding-right:4px;box-sizing:border-box;font-size:20px;color:var(--parch);background:linear-gradient(to right,rgba(27,31,35,0),var(--panel) 70%);pointer-events:none;opacity:0;transition:opacity .2s}
 #toolsWrap.more::after{opacity:1}
+/* ===== 画面の形ごとの配置 =====
+   上の基本の規則はスマホ縦のまま。ここでは差分だけを書く。条件は JS の railQ と揃える。
+   ・大きい縦長(タブレット縦): 配置は同じで、重ねる札と引き出しの幅を抑える
+   ・横長(スマホ横・タブレット横・PC): 道具は左の柱、画面は右の板、暦とゲージは上に1段 */
+@media (min-width:521px){#app{max-width:none;border-inline:0}}
+@media (hover:hover) and (pointer:fine){
+  button:not(:disabled):not(.on):hover{border-color:var(--parch)}
+  #sheetBody,#modalBox,#info,#title{scrollbar-width:thin;scrollbar-color:#5a636b transparent}
+  #title .crimes button:not(.on):hover{border-color:#859f85;background:#fffdf5}
+}
+@media (min-width:600px) and (orientation:portrait){
+  #topstack{right:auto;width:440px}
+  #dock{max-width:560px;margin-inline:auto}
+  #info{right:auto;width:460px}
+  #tools{justify-content:safe center;gap:4px}
+  #tools button{min-width:46px;padding-inline:4px}
+  #sheet{max-width:640px;margin-inline:auto;max-height:60%;border-inline:1px solid var(--line)}
+  #title{padding-inline:max(20px,calc(50% - 280px))}
+  #titleScene{width:100vw;margin-inline:calc(50% - 50vw)}
+}
+@media (min-width:560px) and (orientation:landscape){
+  #app{display:grid;grid-template:auto minmax(0,1fr) / auto minmax(0,1fr);--panelW:380px;--safeR:env(safe-area-inset-right,0px)}
+  #hud{grid-column:1 / -1;display:grid;grid-template-columns:320px minmax(0,1fr);align-items:center;gap:4px 18px;
+    padding:6px max(12px,var(--safeR)) 6px max(12px,env(safe-area-inset-left,0px))}
+  #ship{grid-column:1 / -1}
+  #toolsWrap{grid-column:1;grid-row:2;min-height:0}
+  #tools{flex-direction:column;box-sizing:border-box;height:100%;overflow:hidden auto;border-top:0;border-right:1px solid var(--line);
+    padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px))}
+  #tools button{min-width:64px}
+  #tools .sep{margin:2px 0}
+  #toolsWrap::after{content:"⌄";top:auto;left:0;width:auto;height:34px;align-items:flex-end;justify-content:center;padding:0 0 4px;background:linear-gradient(to bottom,rgba(27,31,35,0),var(--panel) 70%)}
+  #stage{grid-column:2;grid-row:2}
+  /* 区画の中に置いた absolute は、その区画を基準にした位置になる */
+  #sheet{grid-column:2;grid-row:2;inset:8px calc(8px + var(--safeR)) 8px auto;width:var(--panelW);box-sizing:border-box;max-height:none;border:1px solid var(--line);border-radius:10px}
+  #topstack{right:auto;width:360px;max-width:calc(100% - 16px)}
+  #dock{right:calc(8px + var(--safeR));max-width:560px;margin-inline:auto}
+  #info{right:auto;width:400px;box-sizing:border-box;max-width:calc(100% - 16px)}
+  #app.sheetOpen #dock{right:calc(var(--panelW) + 16px + var(--safeR))}
+  #app.sheetOpen #info{max-width:calc(100% - var(--panelW) - 24px - var(--safeR))}
+  #stage:has(#hint:not([hidden])) #info{bottom:146px} /* 建築中は下の帯に重ねない */
+  #modalBox{max-width:520px}
+  #title{justify-content:safe center;padding:24px max(40px,var(--safeR)) 24px calc(46% + 40px)}
+  #title>*{max-width:520px}
+  #title>#titleScene{position:fixed;left:0;top:0;width:46%;max-width:none;height:100%;margin:0}
+}
+@media (min-width:800px) and (orientation:landscape){
+  #hud{grid-template-columns:320px minmax(0,1fr) minmax(0,1.1fr);column-gap:12px}
+  #ship{grid-column:auto}
+}
+@media (min-width:1100px) and (min-height:501px) and (orientation:landscape){
+  #hud{grid-template-columns:350px minmax(0,560px) minmax(0,1fr);gap:4px 28px;padding-block:8px}
+  #gauges,#ship{font-size:13px}
+  #tools button{min-width:72px;padding-block:6px}
+}
+/* 低めの窓: 道具の柱を詰めて全部見せる。さらに低いときは2列にする */
+@media (max-height:820px) and (min-width:560px) and (orientation:landscape){
+  #tools{gap:3px;padding-block:6px}
+  #tools button{padding-block:3px}
+}
+@media (max-height:700px) and (min-width:560px) and (orientation:landscape){
+  #tools{display:grid;grid-template-columns:1fr 1fr;align-content:start;gap:4px}
+  #tools button{min-width:58px}
+  #tools .sep{grid-column:1 / -1;height:1px;margin:0}
+}
+/* スマホ横: 縦が足りないので、札は小さめに、人の情報は右へ */
+@media (max-height:500px) and (min-width:560px) and (orientation:landscape){
+  #app{--panelW:340px}
+  #tools{padding-block:5px}
+  #tools .sep{display:none}
+  #tools button{min-width:54px;padding:4px 2px;font-size:11px}
+  #topstack{width:300px}
+  #goal{padding:5px 8px;font-size:12px}
+  #info{left:auto;right:calc(8px + var(--safeR));width:340px;max-height:calc(100% - 16px);box-sizing:border-box;overflow-y:auto}
+  #stage:has(#hint:not([hidden])) #info{top:8px;bottom:auto;max-height:calc(100% - 146px)}
+  #dock{max-width:480px}
+  #sheet header{padding:6px 12px}
+  #modal{padding:8px}
+  #modalBox{max-width:560px;max-height:100%;box-sizing:border-box;padding:12px 16px;gap:8px}
+  #title{padding-block:14px}
+}
 </style>
 </head><body>
 
@@ -1562,8 +1642,14 @@ function resize(){
   ctx.imageSmoothingEnabled=false;
   cam.vw=r.width/cam.z;cam.vh=r.height/cam.z;
 }
-function startCam(){resize();cam.z=Math.max(12,cv.getBoundingClientRect().width/22);cam.vw=cv.getBoundingClientRect().width/cam.z;cam.vh=cv.getBoundingClientRect().height/cam.z;cam.x=32-cam.vw/2;cam.y=yOfFb(23)-cam.vh/2;clampCam()}
-function clampCam(){cam.x=clamp(cam.x,-2,W+2-cam.vw);cam.y=clamp(cam.y,-2,H+2-cam.vh)}
+// 始めの拡大率: 縦持ちは横22マス。広い画面では寄りすぎないよう抑え、低い画面でも縦18マスは見せる。ただし島の横幅より引かない
+function startCam(){const r=cv.getBoundingClientRect();cam.z=clamp(Math.max(Math.min(r.width/22,26,r.height/18),r.width/(W+4)),12,42);resize();cam.x=32-cam.vw/2;cam.y=yOfFb(23)-cam.vh/2;clampCam()}
+// 引ける限度。横長の広い画面では、島の全体が収まる所で止める
+function minZoom(){if(!railQ.matches)return 4;const r=cv.getBoundingClientRect();return Math.max(4,Math.min(r.width/(W+4),r.height/(H+4)))}
+// 画面が地図より広いときは真ん中に置く。横は右の板に隠れていない幅で考える(板の下の土地も見られる所まで動かせる)
+function clampCam(){const vw=openVw();cam.x=vw>W+4?(W-vw)/2:clamp(cam.x,-2,W+2-vw);cam.y=cam.vh>H+4?(H-cam.vh)/2:clamp(cam.y,-2,H+2-cam.vh)}
+// 地図の枠の大きさが変わったとき(回転・窓の変更)は、見ていた中心を保つ
+function stageResized(){const x=cam.x+cam.vw/2,y=cam.y+cam.vh/2;resize();cam.x=x-cam.vw/2;cam.y=y-cam.vh/2;clampCam();render()}
 const TC={[T_WATER]:[29,58,74],[T_SAND]:[176,156,113],[T_GRASS]:[72,86,55],[T_MARSH]:[58,72,58],[T_MFLOOR]:[104,98,89],[T_STREAM]:[48,84,96]};
 function col(rgb,s,w){let [r,g,b]=rgb;r=r*(1+s);g=g*(1+s);b=b*(1+s);if(w){r=r+(225-r)*w;g=g+(228-g)*w;b=b+(232-b)*w}return`rgb(${r|0},${g|0},${b|0})`}
 function render(){
@@ -1832,7 +1918,7 @@ cv.addEventListener('pointerdown',e=>{try{cv.setPointerCapture(e.pointerId)}catc
 cv.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId))return;const r=cv.getBoundingClientRect();ptrs.set(e.pointerId,{x:e.clientX-r.left,y:e.clientY-r.top});if(!gest)return;
   if(gest.m==='one'){const p=ptrs.get(e.pointerId);const dx=p.x-gest.sx,dy=p.y-gest.sy;
     if(gest.rect||gest.ghost||gest.pend!=null){if(Math.hypot(dx,dy)>8)gest.moved=gest.armed=true;oneFollow(p)}else{if(Math.hypot(dx,dy)>8)gest.moved=true;cam.x=gest.cx-dx/cam.z;cam.y=gest.cy-dy/cam.z;clampCam()}}
-  else if(gest.m==='pinch'&&ptrs.size>=2){const [a,b]=[...ptrs.values()];const d=Math.hypot(a.x-b.x,a.y-b.y);const nz=clamp(gest.z0*d/gest.d0,4,42);const mx=(a.x+b.x)/2,my=(a.y+b.y)/2;
+  else if(gest.m==='pinch'&&ptrs.size>=2){const [a,b]=[...ptrs.values()];const d=Math.hypot(a.x-b.x,a.y-b.y);const nz=clamp(gest.z0*d/gest.d0,minZoom(),42);const mx=(a.x+b.x)/2,my=(a.y+b.y)/2;
     const wx=gest.cx+gest.mx/gest.z0,wy=gest.cy+gest.my/gest.z0;cam.z=nz;resize();cam.x=wx-mx/nz;cam.y=wy-my/nz;clampCam()}});
 function endPtr(e){if(!ptrs.has(e.pointerId))return;const p=ptrs.get(e.pointerId);ptrs.delete(e.pointerId);if(!gest)return;
   if(gest.m==='one'){if(gest.rect&&dragRect){finishRect(dragRect);dragRect=null}
@@ -1860,7 +1946,7 @@ function edgeScroll(dt){ // 指を少し動かしてから流す(端でタップ
   const vx=f(p.x)-f(w-p.x),vy=f(p.y)-f(h-p.y);if(!vx&&!vy)return;
   const ox=cam.x,oy=cam.y;cam.x+=vx*EDGE_SPEED*dt/cam.z;cam.y+=vy*EDGE_SPEED*dt/cam.z;clampCam();
   if(cam.x!==ox||cam.y!==oy){gest.moved=true;oneFollow(p)}}
-cv.addEventListener('wheel',e=>{e.preventDefault();const r=cv.getBoundingClientRect();const mx=e.clientX-r.left,my=e.clientY-r.top;const wx=cam.x+mx/cam.z,wy=cam.y+my/cam.z;cam.z=clamp(cam.z*(e.deltaY<0?1.12:0.89),4,42);resize();cam.x=wx-mx/cam.z;cam.y=wy-my/cam.z;clampCam()},{passive:false});
+cv.addEventListener('wheel',e=>{e.preventDefault();const r=cv.getBoundingClientRect();const mx=e.clientX-r.left,my=e.clientY-r.top;const wx=cam.x+mx/cam.z,wy=cam.y+my/cam.z;cam.z=clamp(cam.z*(e.deltaY<0?1.12:0.89),minZoom(),42);resize();cam.x=wx-mx/cam.z;cam.y=wy-my/cam.z;clampCam()},{passive:false});
 function tap(sx,sy){
   const [tx,ty]=toTile(sx,sy);if(!inb(tx,ty))return;const i=idx(tx,ty);
   if(tool==='draft'||(selected&&selected.drafted)){
@@ -1916,10 +2002,10 @@ function buildHint(){ // 建築中の下の帯
     if(pend){const [x0,y0,x1,y1]=pend,w=x1-x0+1,hh=y1-y0+1,ts=wallTiles(pend),n=ts.filter(([x,y])=>!placeBlock(buildType,x,y)).length;
       h=`<b>${d.n} ${w}×${hh}</b>${w>2&&hh>2?`(中 ${w-2}×${hh-2})`:''} ・ ${n}枚 ${costText(d.cost,n)}${n<ts.length?` <span class="ng">${ts.length-n}マスは置けない</span>`:''}<small>角で大きさ、中をなぞると位置、外をなぞるとやり直し</small>`;
       ok.disabled=!n;ok.textContent=`${n}枚 予定へ`}
-    else{h=`<b>${d.n}</b>: なぞって四角く並べる<small>なぞったあと角で大きさを直せる${PAN_TIP}</small>`;ok.hidden=true}}
+    else{h=`<b>${d.n}</b>: なぞって四角く並べる<small>なぞったあと角で大きさを直せる${panTip()}</small>`;ok.hidden=true}}
   else{if(!ghost)return;const [x,y]=ghostTile(),why=placeBlock(buildType,x,y);
 const mine=planAt(x,y);const again=mine&&mine.t===buildType;
-    h=`<b>${d.n}</b> ${again?'<span class="ng">この予定を外せる</span>':why?`<span class="ng">置けない: ${esc(why)}</span>`:costText(d.cost)}<small>どこをなぞっても動く・同じ所を2回タップでも予定に入る・2本指でスクロール</small>`;
+    h=`<b>${d.n}</b> ${again?'<span class="ng">この予定を外せる</span>':why?`<span class="ng">置けない: ${esc(why)}</span>`:costText(d.cost)}<small>どこをなぞっても動く・同じ所を2回タップでも予定に入る・${panShort()}</small>`;
     ok.disabled=!!why&&!again;ok.textContent=again?'予定を外す':'予定に入れる'}
   $('hintText').innerHTML=h}
 function cancelBuilding(i,single){const b=coverBld(i);return b&&(!b.built||(single&&!BDEF[b.type].fixed))?b:null}
@@ -2005,30 +2091,42 @@ const ICON={
   save:'<path d="M5 3h11l3 3v15H5zM8 3v6h8V3M8 21v-7h8v7"/>'
 };
 const TOOLS=[['look','見る'],['chop','伐採'],['mine','採掘'],['build','建築'],['farm','畑'],['stock','倉庫'],['cache','隠し場所'],['cancel','取消'],['sep'],['draft','徴集'],['sep'],['people','入植者'],['res','研究'],['trib','納め'],['log','記録'],['save','保存']];
-// 右にまだボタンが隠れているときだけ、道具バーの右端を暗くして「›」を出す
-function toolsFade(){const nav=$('tools');$('toolsWrap').classList.toggle('more',nav.scrollLeft+nav.clientWidth<nav.scrollWidth-4)}
+// 画面の形。横長では道具が左の柱、画面が右の板になる(CSSの「画面の形ごとの配置」と同じ条件)
+const railQ=matchMedia('(min-width:560px) and (orientation:landscape)'),roomyQ=matchMedia('(min-width:1000px) and (min-height:501px) and (orientation:landscape)');
+// 広い横長では、右の板を開いたまま地図を触れる
+function keepSheet(){return roomyQ.matches}
+// 右の板に隠れていない地図の幅(マス)
+function openVw(){return cam.vw-(keepSheet()&&!$('sheet').hidden?($('sheet').offsetWidth+16)/cam.z:0)}
+// まだボタンが隠れているときだけ、道具バーの端(横長では下端)を暗くして矢印を出す
+function toolsFade(){const nav=$('tools');$('toolsWrap').classList.toggle('more',nav.scrollLeft+nav.clientWidth<nav.scrollWidth-4||nav.scrollTop+nav.clientHeight<nav.scrollHeight-4)}
 $('tools').addEventListener('scroll',toolsFade,{passive:true});window.addEventListener('resize',toolsFade);
 function buildToolbar(){const nav=$('tools');nav.innerHTML='';requestAnimationFrame(toolsFade);const artIcons={cache:'cache',trib:'tribute'};for(const [k,n] of TOOLS){if(k==='sep'){const s=document.createElement('div');s.className='sep';nav.appendChild(s);continue}const b=document.createElement('button');b.id='t_'+k;const icon=artIcons[k]?`<img class="toolIcon" src="../assets/img/ui/${artIcons[k]}.png" alt="">`:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[k]}</svg>`;b.innerHTML=icon+n;b.onclick=()=>onTool(k);nav.appendChild(b)}}
-const PAN_TIP='。2本指でスクロール、端に寄せると画面が流れる';
-const RECT_TIP='。範囲をなぞり、対象を確かめて「決める」を押す'+PAN_TIP;
+// 操作の案内は、最後に使ったのが指かマウスかで変える
+let mouseUser=matchMedia('(hover:hover) and (pointer:fine)').matches;
+window.addEventListener('pointerdown',e=>{mouseUser=e.pointerType==='mouse'},true);
+function panShort(){return mouseUser?'右ドラッグでスクロール':'2本指でスクロール'}
+function panTip(){return`。${panShort()}、端に寄せると画面が流れる`}
+function rectTip(){return'。範囲をなぞり、対象を確かめて「決める」を押す'+panTip()}
 const HINTS={chop:'切りたい木を選ぶ',mine:'掘りたい岩や鉱石を選ぶ',farm:'畑にする草地を選ぶ(冬は育たない)',stock:'物資を運び込む倉庫の場所を選ぶ',cache:'森に隠し場所を作る(最大8マス)。中身は納めの算定に入らない',cancel:'消したい指定・区域・設計図を選ぶ。建物を解体するときは1マスだけ選ぶ'};
 function rectCount(r,n){const w=r[2]-r[0]+1,h=r[3]-r[1]+1,name=$('t_'+tool).textContent;
   const count=tool==='chop'?`木 ${n}本`:tool==='mine'?`岩 ${n}か所`:tool==='cancel'?`指定 ${n}件`:`${n}マス`;
   let why='';if(tool==='cache'&&!n){let c=0;for(let k=0;k<N;k++)if(S.zone[k]===Z_CACHE)c++;why=c>=8?'(隠し場所は8マスまで)':S.route==='bandit'?'(空いている場所を選んでください)':'(森の区域=地図の中ほどより上にだけ作れる)'}
   const label=`${name} ${w}×${h}・${count}${why}`,hint=$('hintText'),ok=$('hintOk');if(hint.textContent!==label)hint.textContent=label;if(ok.disabled!==!n)ok.disabled=!n}
 function pendHint(){if(tool==='build'){buildHint();return}const ok=$('hintOk');$('hint').hidden=false;ok.hidden=!pend;
-  if(pend){ok.textContent='決める';rectCount(pend,rectTargets(pend,isSingleRect(pend)).count)}else $('hintText').textContent=HINTS[tool]+RECT_TIP}
+  if(pend){ok.textContent='決める';rectCount(pend,rectTargets(pend,isSingleRect(pend)).count)}else $('hintText').textContent=HINTS[tool]+rectTip()}
 function onTool(k){
+  if(railQ.matches&&sheetKind===k){closeSheet();return}
   if(['people','res','trib','log','save'].includes(k)){openSheet(k);return}
   if(k==='draft'){const on=!aliveCols().some(c=>c.drafted);for(const c of aliveCols())if(!c.downed){c.drafted=on;c.move=null;if(on&&c.job)dropJob(c)}toast(on?'全員を徴集した。地図をタップすると移動する。敵がいる間は時間の進みが4分の1になる':'徴集を解いた','');selected=null;refreshTools();return}
   if(k==='build'){if(RECT_TOOLS.includes(tool)){clearRectGesture();pend=null;pendHint()}openSheet('build');return}
+  if(sheetKind&&(!keepSheet()||sheetKind==='build'))closeSheet();
   if(tool==='build')leaveBuild();clearRectGesture();tool=k;buildType=null;ghost=null;pend=null;$('hintOk').hidden=true;$('planBar').hidden=true;refreshTools();
   if(HINTS[k])pendHint();else $('hint').hidden=true;
   $('info').hidden=true;
 }
 $('hintOk').onclick=()=>{if(isGhostMode())placeGhost();else confirmPend()};
 $('undoBtn').onclick=undo;$('planGo').onclick=commitPlans;$('planClear').onclick=clearPlans;
-$('hintDone').onclick=()=>{leaveBuild();clearRectGesture();tool='look';buildType=null;ghost=null;pend=null;$('hint').hidden=true;$('hintOk').hidden=true;$('planBar').hidden=true;refreshTools()};
+$('hintDone').onclick=()=>{leaveBuild();clearRectGesture();tool='look';buildType=null;ghost=null;pend=null;$('hint').hidden=true;$('hintOk').hidden=true;$('planBar').hidden=true;refreshTools();if(sheetKind==='build')renderSheet()};
 function refreshTools(){const gt=S?goalTool():null;for(const [k] of TOOLS){const b=$('t_'+k);if(!b)continue;b.classList.toggle('on',k===tool);b.classList.toggle('pulse',k===gt&&k!==tool);if(k==='draft'){const d=S&&aliveCols().some(c=>c.drafted);b.classList.toggle('danger',!!(S&&(S.raidActive||d)));b.classList.toggle('on',!!d)}}}
 function setSpeed(s){speed=s;for(let k=0;k<4;k++)$('sp'+k).classList.toggle('on',k===s)}
 for(let k=0;k<4;k++)$('sp'+k).onclick=()=>{if(modalOpen)return;setSpeed(k)};
@@ -2129,13 +2227,13 @@ function jobName(j){if(!j)return'考えている';return{idle:'ぶらぶらし�
 
 let sheetKind=null;
 let sheetFresh=false;
-function selectBuild(t){clearRectGesture();buildType=t;tool='build';pend=null;closeSheet();$('info').hidden=true;selected=null;selTile=null;
+function selectBuild(t){clearRectGesture();buildType=t;tool='build';pend=null;if(keepSheet())renderSheet();else closeSheet();$('info').hidden=true;selected=null;selTile=null;
   if(!isWallType(t)){ // 仮置き: 前の位置が画面内ならそのまま、なければ画面の真ん中(下の帯より上)
-    const on=ghost&&ghost.fx>cam.x&&ghost.fx<cam.x+cam.vw&&ghost.fy>cam.y&&ghost.fy<cam.y+cam.vh*.8;
-    if(!on)setGhost(Math.floor(cam.x+cam.vw/2),Math.floor(cam.y+cam.vh*.42))}else ghost=null;
+    const on=ghost&&ghost.fx>cam.x&&ghost.fx<cam.x+openVw()&&ghost.fy>cam.y&&ghost.fy<cam.y+cam.vh*.8;
+    if(!on)setGhost(Math.floor(cam.x+openVw()/2),Math.floor(cam.y+cam.vh*.42))}else ghost=null;
   refreshTools();buildHint()}
-function openSheet(k){sheetKind=k;sheetFresh=true;if(k==='trib'&&S)S.goals.tribSeen=1;$('sheet').hidden=false;renderSheet()}
-function closeSheet(){$('sheet').hidden=true;sheetKind=null}
+function openSheet(k){sheetKind=k;sheetFresh=true;if(k==='trib'&&S)S.goals.tribSeen=1;$('sheet').hidden=false;$('app').classList.add('sheetOpen');renderSheet();$('sheetBody').scrollTop=0}
+function closeSheet(){$('sheet').hidden=true;$('app').classList.remove('sheetOpen');clampCam();sheetKind=null}
 $('sheetClose').onclick=closeSheet;
 function renderSheet(){
   const body=$('sheetBody'),title=$('sheetTitle');const k=sheetKind;if(!k)return;
@@ -2167,7 +2265,7 @@ function renderSheet(){
       (S.cols.filter(c=>c.away&&!c.onExped).length?`<p class="muted" style="font-size:12px;margin:0">いない者: ${S.cols.filter(c=>c.away&&!c.onExped).map(c=>`${esc(c.name)}(${c.dead?'死亡':c.taken?'連行':c.escaped?'脱走':''})`).join('、')}</p>`:'');
     body.querySelectorAll('[data-pa]').forEach(b=>b.onclick=()=>{prisonerAct(+b.dataset.p,b.dataset.pa);renderSheet()});
     body.querySelectorAll('select[data-c]').forEach(s=>s.onchange=()=>{const c=S.cols.find(o=>o.id==s.dataset.c);setRole(c,s.value);s.blur();renderSheet()});
-    body.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{const c=S.cols.find(o=>o.id==b.dataset.go);selected=c;cam.x=c.x-cam.vw/2;cam.y=c.y-cam.vh/2;clampCam();closeSheet();showInfo()});return}
+    body.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{const c=S.cols.find(o=>o.id==b.dataset.go);selected=c;if(!keepSheet())closeSheet();cam.x=c.x-openVw()/2;cam.y=c.y-cam.vh/2;clampCam();showInfo()});return}
   if(k==='res'){title.textContent='研究';const hasT=S.blds.some(b=>b.type==='rtable'&&b.built);
     const cats=[...new Set(RES.map(r=>r.cat))];
     body.innerHTML=(hasT?'':`<p style="margin:0;color:#f1b49b;font-size:13px">研究台がない。「建築」から研究台を建て、学者に研究させよう。</p>`)+cats.map(cat=>{const rs=RES.filter(r=>r.cat===cat);const routeCat=rs[0].route;if(routeCat&&S.route!==routeCat&&!(routeCat==='indep'&&S.earlyIndep))return`<div class="card"><h4><span>${cat}の系統</span><small>4年目の選択で開く</small></h4><div class="muted">？</div></div>`;
@@ -2242,6 +2340,8 @@ const GOALS=[
 ];
 function goalDone(g){if(g.done)return!!g.done();const [a,b]=g.prog();return a>=b}
 function curGoal(){if(!S||S.goals.tutDone||S.route)return null;return GOALS.find(g=>!goalDone(g))||'end'}
+// 案内の文の「下の」「右へ送って」を、道具の並びに合わせる
+function howText(t){if(railQ.matches)t=t.replace('下の「伐採」','左の「伐採」');return $('tools').scrollWidth>$('tools').clientWidth+4?t:t.replace('下のバーを右へ送って','')}
 let goalKey='',goalMin=false,goalId='',goalScrolled=false;
 function updateGoal(){
   const box=$('goal');const g=curGoal();
@@ -2249,15 +2349,15 @@ function updateGoal(){
   let key,html;
   if(g==='end'){key='end';html=`<div class="gh"><span class="ey">やること 完了</span><b>準備ができた</b><button id="gMin">${goalMin?'開く':'たたむ'}</button></div><div class="how">部屋をタップすると格付けが見える。テーブル・椅子・鉢植えや石の壁で寝室を豪華にすると気分が上がる。あとは秋の船までに、指定の資源を倉庫に貯める。冬の分の薪と食料は残しておく。襲撃が来たら「徴集」で戦う。家具の「賽子台」は退屈しのぎになり、「特別」の牢があれば倒した敵を捕虜にできる。酒・弓・銃は禁制品なので、森の隠し場所に置く。</div><div class="gfoot"><button id="gEnd" class="on">わかった</button></div>`}
   else{const k=GOALS.indexOf(g)+1;const pr=g.prog?g.prog():null;key=g.id+(pr?pr.join('/'):'')+goalMin;
-    html=`<div class="gh"><span class="ey">やること ${k}/${GOALS.length}</span><b>${g.t}${pr?` <small style="color:var(--muted);font-weight:400">${Math.min(pr[0],pr[1])}/${pr[1]}</small>`:''}</b><button id="gMin">${goalMin?'開く':'たたむ'}</button></div><div class="how">${g.how}</div>${pr?`<div class="gbar"><i style="width:${Math.min(100,pr[0]/pr[1]*100)}%"></i></div>`:''}`}
-  key+=goalMin;if(key===goalKey&&!box.hidden)return;
+    html=`<div class="gh"><span class="ey">やること ${k}/${GOALS.length}</span><b>${g.t}${pr?` <small style="color:var(--muted);font-weight:400">${Math.min(pr[0],pr[1])}/${pr[1]}</small>`:''}</b><button id="gMin">${goalMin?'開く':'たたむ'}</button></div><div class="how">${howText(g.how)}</div>${pr?`<div class="gbar"><i style="width:${Math.min(100,pr[0]/pr[1]*100)}%"></i></div>`:''}`}
+  key+=goalMin+(railQ.matches?'r':'');if(key===goalKey&&!box.hidden)return;
   const gid=g==='end'?'end':g.id;const changed=goalId&&goalId!==gid;goalId=gid;
   goalKey=key;box.hidden=false;box.classList.toggle('min',goalMin);box.innerHTML=html;
   $('gMin').onclick=()=>{goalMin=!goalMin;goalKey='';updateGoal()};
   const e=$('gEnd');if(e)e.onclick=()=>{S.goals.tutDone=1;updateGoal()};
   if(changed&&g!=='end')toast(`できた。次は「${g.t}」`,'good');
   refreshTools();
-  if(changed||!goalScrolled){goalScrolled=true;const tb=$('t_'+goalTool());if(tb){const nav=$('tools');const l=tb.offsetLeft-nav.offsetLeft;if(l<nav.scrollLeft||l+tb.offsetWidth>nav.scrollLeft+nav.clientWidth)nav.scrollTo({left:Math.max(0,l-nav.clientWidth/2+tb.offsetWidth/2),behavior:'smooth'})}}
+  if(changed||!goalScrolled){goalScrolled=true;const tb=$('t_'+goalTool());if(tb){const nav=$('tools');const l=tb.offsetLeft-nav.offsetLeft;if(l<nav.scrollLeft||l+tb.offsetWidth>nav.scrollLeft+nav.clientWidth)nav.scrollTo({left:Math.max(0,l-nav.clientWidth/2+tb.offsetWidth/2),behavior:'smooth'});if(tb.offsetTop<nav.scrollTop||tb.offsetTop+tb.offsetHeight>nav.scrollTop+nav.clientHeight)nav.scrollTo({top:Math.max(0,tb.offsetTop-nav.clientHeight/2),behavior:'smooth'})}}
 }
 function goalTool(){const g=curGoal();if(!g||g==='end')return null;return typeof g.tool==='function'?g.tool():g.tool}
 function hud(){
@@ -2276,9 +2376,11 @@ function hud(){
   $('shipText').innerHTML=ship;
   refreshTools();toolsFade();
   if(sheetKind==='people'||sheetKind==='trib'){if(!document.activeElement||document.activeElement.tagName!=='SELECT')renderSheetThrottled()}
+  // 開いたままの建築の一覧は、研究や「やること」が進んだときだけ作り直す
+  const bk=sheetKind==='build'?S.research.done.length+goalId:'';if(bk!==buildSheetKey){buildSheetKey=bk;if(bk)renderSheet()}
   if(selected&&!$('info').hidden){if(selected.away){selected=null;$('info').hidden=true}else showInfo()}
 }
-let lastSheet=0;function renderSheetThrottled(){const n=performance.now();if(n-lastSheet>1500){lastSheet=n;renderSheet()}}
+let buildSheetKey='',lastSheet=0;function renderSheetThrottled(){const n=performance.now();if(n-lastSheet>1500){lastSheet=n;renderSheet()}}
 
 // ===== 題名 =====
 function showTitle(){
@@ -2294,7 +2396,7 @@ function showTitle(){
   box.querySelectorAll('[data-crime]').forEach(b=>b.onclick=()=>{newGame(b.dataset.crime);$('title').hidden=true;setSpeed(1);fishCache=null;showIntro()});
 }
 function showIntro(){showModal({eyebrow:'1年目 春',title:'上陸',body:`<p>入植者は自分で仕事を選ぶ。あなたは「何をするか」を指示する。</p>
-  <div style="font-size:13px"><div>・「伐採」「採掘」で木や岩をなぞり、「決める」を押す</div><div>・「建築」で壁を囲んで小屋を建て、中に寝台を置く</div><div>・「畑」で草地をなぞり、「決める」を押すと農夫が種をまく</div><div>・秋の船までに、告げられた量を倉庫に貯める</div><div>・襲撃が来たら「徴集」で戦う</div><div>・2本指でつまんで拡大、1本指で地図を動かす</div></div><p style="margin-top:10px">迷ったら、画面上の<b>「やること」</b>に沿って進めればよい。光っているボタンが次に押すところ。</p>`,buttons:[{label:'始める',primary:true}]});
+  <div style="font-size:13px"><div>・「伐採」「採掘」で木や岩をなぞり、「決める」を押す</div><div>・「建築」で壁を囲んで小屋を建て、中に寝台を置く</div><div>・「畑」で草地をなぞり、「決める」を押すと農夫が種をまく</div><div>・秋の船までに、告げられた量を倉庫に貯める</div><div>・襲撃が来たら「徴集」で戦う</div><div>・${mouseUser?'ホイールで拡大、ドラッグで地図を動かす(道具を使っている間は右ドラッグ)':'2本指でつまんで拡大、1本指で地図を動かす'}</div></div><p style="margin-top:10px">迷ったら、画面上の<b>「やること」</b>に沿って進めればよい。光っているボタンが次に押すところ。</p>`,buttons:[{label:'始める',primary:true}]});
 }
 
 // ===== ループ =====
@@ -2306,7 +2408,7 @@ function frame(now){
   render();hudT-=dt;if(hudT<=0){hudT=0.25;hud()}
   requestAnimationFrame(frame);
 }
-window.addEventListener('resize',()=>{resize();clampCam()});
+window.addEventListener('resize',stageResized);new ResizeObserver(stageResized).observe(cv);
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&S){save();if(speed>0){prevSpeed=speed;setSpeed(0)}}});
 // 起動
 buildToolbar();resize();setSpeed(1);showTitle();requestAnimationFrame(frame);
