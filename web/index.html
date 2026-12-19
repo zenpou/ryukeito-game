@@ -254,7 +254,7 @@ table.t th{color:var(--muted);font-weight:400}
   #goal{padding:5px 8px;font-size:12px}
   #info{left:auto;right:calc(8px + var(--safeR));width:340px;max-height:calc(100% - 16px);box-sizing:border-box;overflow-y:auto}
   #stage:has(#hint:not([hidden])) #info{top:8px;bottom:auto;max-height:calc(100% - 80px)}
-  /* 建築中の「予定」と案内は横に並べて1段にする(地図の下をふさがない) */
+  /* 建築中の「戻す」と案内は横に並べて1段にする(地図の下をふさがない) */
   #dock{max-width:none;margin-inline:0;flex-direction:row;align-items:stretch;gap:8px}
   #dock>*{flex:1 1 0;min-width:0}
   #planBar,#hint{padding:4px 6px;gap:6px}
@@ -1831,7 +1831,7 @@ function drawGhost(){const [gx,gy]=ghostTile(),why=placeBlock(buildType,gx,gy);c
   ctx.fillStyle='rgba(243,230,196,.07)';ctx.fillRect(cam.x,y,cam.vw,1);ctx.fillRect(x,cam.y,1,cam.vh);
   const [rx,ry,rw,rh]=footRect(buildType,x,y); // 船台などは占める範囲全体を描く
   if(!why&&!drawBuildingArt({type:buildType,x,y,built:true},.7)){ctx.fillStyle=BDEF[buildType].c;ctx.globalAlpha=.7;ctx.fillRect(rx+.1,ry+.1,rw-.2,rh-.2);ctx.globalAlpha=1}
-  const mine=planAt(gx,gy),again=mine&&mine.t===buildType;if(why&&!again){if(rw>1||rh>1){ctx.fillStyle='rgba(224,88,58,.22)';ctx.fillRect(rx+.06,ry+.06,rw-.12,rh-.12)}badMark(x,y)}
+  const mine=bpAt(gx,gy),again=mine&&mine.type===buildType;if(why&&!again){if(rw>1||rh>1){ctx.fillStyle='rgba(224,88,58,.22)';ctx.fillRect(rx+.06,ry+.06,rw-.12,rh-.12)}badMark(x,y)}
   const t=performance.now()/1000,pulse=.06+.03*Math.sin(t*5);
   ctx.strokeStyle=again?'#e2b84f':why?'#e0583a':'#9fe08f';ctx.lineWidth=Math.max(.07,2.5/cam.z);ctx.strokeRect(rx-pulse,ry-pulse,rw+pulse*2,rh+pulse*2);
   sizeLabel(rx,ry,rw,rh,BDEF[buildType].n+(rw>1||rh>1?` ${rw}×${rh}`:''))}
@@ -1931,7 +1931,7 @@ function hpBar(x,y,f){ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(x-.35,y-.55,.7
 let tool='look',buildType=null,dragRect=null,selected=null,selTile=null;
 // 建物の置き方: 1マスの建物は「仮置き」を指でなぞって動かし(指の下に隠れない)、「ここに置く」か同じ所をもう一度タップで置く。
 // 壁はなぞった四角が仮置きになり、角をつまむと大きさ、中をなぞると位置を直せる。
-let ghost=null,pend=null,plans=[],undoStack=[]; // plans=[{t,x,y}] 着工前の予定、undoStack=戻す用の記録
+let ghost=null,pend=null,plans=[],undoStack=[]; // plans は古い2段式の名残でいつも空、undoStack=戻す用の記録(直前に置いた設計図)
  // ghost={fx,fy} 仮置きの位置(マス単位の小数)、pend=[x0,y0,x1,y1] 確定前の範囲
 const isWallType=t=>t==='wall'||t==='swall';
 function isGhostMode(){return tool==='build'&&buildType&&!isWallType(buildType)}
@@ -2025,55 +2025,53 @@ function tap(sx,sy){
   selected=null;selTile=i;showInfo(en);
 }
 function finishRect(r){pend=normRect(r);pendHint()}
-// ===== 予定(着工前の仮の設計図)と元に戻す =====
+// ===== 置いた設計図と元に戻す =====
+// 建築は1段: 仮置きを「ここに置く」(壁は「置く」)で決めたら、その場で設計図になり着工する。
+// 資材が運ばれ始める前なら、同じ所をもう一度タップするか「戻す」で取り下げられる。plans は古い2段式の名残で、いつも空。
 function feel(ok){try{navigator.vibrate&&navigator.vibrate(ok?15:[25,40,25])}catch(_){}if(!ok&&ghost)ghost.shake=performance.now()}
 function pushUndo(u){undoStack.push(u);if(undoStack.length>40)undoStack.shift()}
-function addPlans(list){ // list=[[t,x,y]] 置けるものだけ予定に入れる。扉は壁の予定と入れ替える
-  const add=[],rm=[];for(const [t,x,y] of list){if(placeBlock(t,x,y))continue;const old=planAt(x,y);if(old){plans.splice(plans.indexOf(old),1);rm.push(old)}const p={t,x,y};plans.push(p);add.push(p)}
-  if(add.length)pushUndo({k:'plan',add,rm});return add.length}
-function placeGhost(){if(!ghost)return;const [x,y]=ghostTile();const p=planAt(x,y);
-  if(p&&p.t===buildType){plans.splice(plans.indexOf(p),1);pushUndo({k:'plan',add:[],rm:[p]});feel(true);buildHint();return} // 同じ予定をもう一度 → 外す
+// 「木の壁18・扉1」のように短く
+function planSummary(list){const n={};for(const t of list)n[t]=(n[t]||0)+1;return Object.entries(n).map(([t,k])=>BDEF[t].n+k).join('・')}
+// そのマスにある、まだ建っていない設計図
+function bpAt(x,y){const b=coverBld(idx(x,y));return b&&!b.built?b:null}
+// 資材が運ばれ始めたか(届いた分がある、または誰かが運んでいる)
+function bpStarted(b){return Object.values(b.del).some(v=>v>0)||S.cols.some(c=>c.job&&c.job.k==='build'&&c.job.b===b.id&&c.job.st>=1)}
+// 設計図を取り下げる。扉が壁の上に置かれていたなら、壁の設計図に戻す
+function dropBp(b){const i=idx(b.x,b.y);for(const t in b.del)dropNear(i,t,b.del[t]);removeBld(b);if(b.was&&!bldAt[i])addBld(b.was,b.x,b.y,false)}
+function placeNow(list){ // list=[[t,x,y]] 置けるものだけ、その場で設計図にする
+  const ids=[],types=[];for(const [t,x,y] of list){if(placeBlock(t,x,y))continue;const i=idx(x,y),w=bldAt[i];const was=t==='door'&&w&&isWallType(w.type)?w.type:null;
+    if(placeBld(t,x,y,true)){const nb=bldAt[i];if(was)nb.was=was;ids.push(nb.id);types.push(t)}}
+  if(ids.length){pushUndo({k:'place',ids,sum:planSummary(types)});toast(`${planSummary(types)}の設計図を置いた。資材が運ばれると建つ`,'')}
+  feel(!!ids.length);buildHint();return ids.length}
+function placeGhost(){if(!ghost)return;const [x,y]=ghostTile();const b=bpAt(x,y);
+  if(b&&b.type===buildType){ // 置いた設計図をもう一度 → 取り下げる
+    if(bpStarted(b)){feel(false);toast(`${BDEF[b.type].n}はもう資材が運ばれ始めている。やめるなら「取消」で解体する`,'bad');return}
+    dropBp(b);toast(`${BDEF[b.type].n}の設計図を取り下げた`,'');feel(true);buildHint();return}
   const why=placeBlock(buildType,x,y);if(why){feel(false);toast('そこには置けない: '+why,'bad');return}
-  addPlans([[buildType,x,y]]);feel(true);buildHint()}
-function confirmPend(){if(!pend||dragRect)return;if(tool==='build'){const n=addPlans(wallTiles(pend).map(([x,y])=>[buildType,x,y]));if(n)pend=null;feel(!!n)}
+  placeNow([[buildType,x,y]])}
+function confirmPend(){if(!pend||dragRect)return;if(tool==='build'){const n=placeNow(wallTiles(pend).map(([x,y])=>[buildType,x,y]));if(n)pend=null}
   else{feel(!!applyRect(pend,isSingleRect(pend)));pend=null}if(!pend)clearRectGesture();pendHint()}
-function commitPlans(){if(!plans.length)return;const ids=[],walls=[],back=[];
-  for(const p of plans){const i=idx(p.x,p.y),w=bldAt[i];const wasWall=p.t==='door'&&w&&isWallType(w.type)?{t:w.type,x:p.x,y:p.y}:null;
-    if(placeBld(p.t,p.x,p.y,true)){ids.push(bldAt[i].id);back.push(p);if(wasWall)walls.push(wasWall)}}
-  const n=ids.length,lost=plans.length-n;plans=[];if(n)pushUndo({k:'commit',ids,walls,plans:back});
-  toast(n?`${n}件を着工した。資材が運ばれると建つ${lost?`(${lost}件は置けなくなっていた)`:''}`:'置ける予定がなかった',n?'':'bad');feel(!!n);buildHint()}
-function clearPlans(){if(!plans.length)return;pushUndo({k:'clear',items:plans.slice()});plans=[];buildHint()}
-function undo(){const u=undoStack.pop();if(!u)return;
-  if(u.k==='plan'){for(const p of u.add){const k=plans.indexOf(p);if(k>=0)plans.splice(k,1)}for(const p of u.rm)if(!planAt(p.x,p.y))plans.push(p);toast('予定を1つ前に戻した','')}
-  else if(u.k==='clear'){for(const p of u.items)if(!planAt(p.x,p.y))plans.push(p);toast('予定を戻した','')}
-  else if(u.k==='commit'){let kept=0;for(const id of u.ids){const b=S.blds.find(o=>o.id===id);if(!b)continue;if(b.built){kept++;continue}const i=idx(b.x,b.y);for(const t in b.del)dropNear(i,t,b.del[t]);removeBld(b)}
-    for(const w of u.walls)if(!bldAt[idx(w.x,w.y)])addBld(w.t,w.x,w.y,false);
-    for(const p of u.plans)if(!planAt(p.x,p.y)&&!bldAt[idx(p.x,p.y)])plans.push(p);
-    toast(`着工を取りやめて予定に戻した${kept?`(建ち終わった${kept}件はそのまま)`:''}`,'')}
+function undo(){const u=undoStack[undoStack.length-1];if(!u)return;undoStack.pop();
+  if(u.k==='place'){let gone=0,kept=0;for(const id of u.ids){const b=S.blds.find(o=>o.id===id);if(!b||b.built){if(b)kept++;continue}if(bpStarted(b)){kept++;continue}dropBp(b);gone++}
+    toast(gone?`直前に置いた設計図(${gone}件)を取り下げた${kept?`。資材が運ばれ始めた${kept}件はそのまま`:''}`:'資材が運ばれ始めていて、戻せなかった。やめるなら「取消」で解体する',gone?'':'bad')}
   buildHint()}
-// 予定の中身を「木の壁18・扉1」のように短く
-function planSummary(list){const n={};for(const p of list)n[p.t]=(n[p.t]||0)+1;return Object.entries(n).map(([t,k])=>BDEF[t].n+k).join('・')}
-function leaveBuild(){if(plans.length)commitPlans()}
+function leaveBuild(){}
 function costText(c,mul=1){return Object.entries(c).map(([a,n])=>ITEMS[a].n+n*mul).join('、')}
-function planBar(){const bar=$('planBar');if(tool!=='build'||(!plans.length&&!undoStack.length)){bar.hidden=true;return}bar.hidden=false;
-  // 戻すボタンには、押すと何が戻るかを書く(着工した後は「着工を取消」と、その中身)
-  const top=undoStack[undoStack.length-1];$('undoBtn').disabled=!top;$('planClear').hidden=$('planGo').hidden=!plans.length;
-  $('undoLabel').textContent=!top||top.k==='plan'?'戻す':top.k==='clear'?'予定を戻す':'着工を取消';$('undoBtn').setAttribute('aria-label',top&&top.k==='commit'?'直前の着工を取り消して予定に戻す':'元に戻す');
-  const cost={};for(const p of plans)for(const [a,n] of Object.entries(BDEF[p.t].cost))cost[a]=(cost[a]||0)+n;
-  $('planText').innerHTML=plans.length?`<b>予定 ${plans.length}件</b><small>${costText(cost)||'資材なし'}</small>`:top&&top.k==='commit'?`<b>直前の着工: ${planSummary(top.plans)}</b><small>取り消すと予定に戻る(建ち終わった分はそのまま)</small>`:'<small>前の操作を戻せる</small>';
-  $('planGo').textContent=`着工`}
+function planBar(){const bar=$('planBar');const top=undoStack[undoStack.length-1];if(tool!=='build'||!top){bar.hidden=true;return}bar.hidden=false;
+  $('undoBtn').disabled=false;$('planClear').hidden=$('planGo').hidden=true;$('undoLabel').textContent='戻す';$('undoBtn').setAttribute('aria-label','直前に置いた設計図を取り下げる');
+  $('planText').innerHTML=`<b>直前に置いた: ${top.sum}</b><small>資材が運ばれる前なら戻せる</small>`}
 function buildHint(){ // 建築中の下の帯
   planBar();if(tool!=='build'||!buildType){$('hintOk').hidden=true;return}
   const d=BDEF[buildType],ok=$('hintOk');$('hint').hidden=false;ok.hidden=false;let h;
   if(isWallType(buildType)){
     if(pend){const [x0,y0,x1,y1]=pend,w=x1-x0+1,hh=y1-y0+1,ts=wallTiles(pend),n=ts.filter(([x,y])=>!placeBlock(buildType,x,y)).length;
       h=`<b>${d.n} ${w}×${hh}</b>${w>2&&hh>2?`(中 ${w-2}×${hh-2})`:''} ・ ${n}枚 ${costText(d.cost,n)}${n<ts.length?` <span class="ng">${ts.length-n}マスは置けない</span>`:''}<small>角で大きさ、中をなぞると位置、外をなぞるとやり直し</small>`;
-      ok.disabled=!n;ok.textContent=`${n}枚 予定へ`}
+      ok.disabled=!n;ok.textContent=`${n}枚 置く`}
     else{h=`<b>${d.n}</b>: なぞって四角く並べる<small>なぞったあと角で大きさを直せる${panTip()}</small>`;ok.hidden=true}}
   else{if(!ghost)return;const [x,y]=ghostTile(),why=placeBlock(buildType,x,y);
-const mine=planAt(x,y);const again=mine&&mine.t===buildType;
-    h=`<b>${d.n}</b> ${again?'<span class="ng">この予定を外せる</span>':why?`<span class="ng">置けない: ${esc(why)}</span>`:costText(d.cost)}<small>どこをなぞっても動く・同じ所を2回タップでも予定に入る・${panShort()}</small>`;
-    ok.disabled=!!why&&!again;ok.textContent=again?'予定を外す':'予定に入れる'}
+    const mine=bpAt(x,y),again=mine&&mine.type===buildType,late=again&&bpStarted(mine);
+    h=`<b>${d.n}</b> ${late?'<span class="ng">資材が運ばれ始めている(「取消」で解体)</span>':again?'<span class="ng">置いた設計図。もう一度押すと取り下げる</span>':why?`<span class="ng">置けない: ${esc(why)}</span>`:costText(d.cost)}<small>どこをなぞっても動く・同じ所を2回タップでも置ける・${panShort()}</small>`;
+    ok.disabled=(!!why&&!again)||late;ok.textContent=again?'取り下げる':'ここに置く'}
   $('hintText').innerHTML=h}
 function cancelBuilding(i,single){const b=coverBld(i);return b&&(!b.built||(single&&!BDEF[b.type].fixed))?b:null}
 // 畑にできるマス、隠し場所を置ける列(森の区域。山賊の道ではどこでも)
@@ -2194,7 +2192,7 @@ function onTool(k){
   $('info').hidden=true;
 }
 $('hintOk').onclick=()=>{if(isGhostMode())placeGhost();else confirmPend()};
-$('undoBtn').onclick=undo;$('planGo').onclick=commitPlans;$('planClear').onclick=clearPlans;
+$('undoBtn').onclick=undo;
 $('hintDone').onclick=()=>{leaveBuild();clearRectGesture();tool='look';buildType=null;ghost=null;pend=null;$('hint').hidden=true;$('hintOk').hidden=true;$('planBar').hidden=true;refreshTools();if(sheetKind==='build')renderSheet()};
 function refreshTools(){const gt=S?goalTool():null;for(const [k] of TOOLS){const b=$('t_'+k);if(!b)continue;b.classList.toggle('on',k===tool);b.classList.toggle('pulse',k===gt&&k!==tool);if(k==='draft'){const d=S&&aliveCols().some(c=>c.drafted);b.classList.toggle('danger',!!(S&&(S.raidActive||d)));b.classList.toggle('on',!!d)}}}
 // キーボード(PC): スペース=一時停止と再開、1〜3=速度、Esc=範囲・道具・板・人の札の順に閉じる、Ctrl+Z=建築の「戻す」
@@ -2328,7 +2326,7 @@ function renderSheet(){
     const cat=BUILD_CATS.find(c=>c.id===buildCat)||BUILD_CATS[0];
     body.innerHTML=`<div class="btabs" role="tablist">${BUILD_CATS.map(c=>`<button role="tab" data-cat="${c.id}" class="${c.id===cat.id?'on':''}${gcat&&gcat.id===c.id&&c.id!==cat.id?' pulse':''}" aria-selected="${c.id===cat.id}">${c.n}</button>`).join('')}</div>
       <div class="grid2">${cat.items.map(t=>{const d=BDEF[t],lock=d.req&&!S.research.done.includes(d.req),ak=BUILD_ART[t]||t;return`<button class="bopt${t===buildType&&tool==='build'?' cur':''}" data-b="${t}" ${lock?'disabled':''}>${assetReady(ak)?`<img src="${ASSETS[ak].src}" alt="">`:''}<b>${d.n}</b><small>${costText(d.cost)}${lock?' ・ 要研究':''}</small><small>${d.d}</small></button>`}).join('')}</div>
-      <p class="muted" style="font-size:12px;margin:0">${cat.id==='room'?'壁はなぞると四角く並ぶ。扉は壁の上に置ける。':'選ぶと地図に仮置きが出る。なぞって動かし「予定に入れる」、まとめて「着工」。'}設計図に資材が運ばれると建つ。</p>`;
+      <p class="muted" style="font-size:12px;margin:0">${cat.id==='room'?'壁はなぞると四角く並ぶ。扉は壁の上に置ける。':'選ぶと地図に仮置きが出る。なぞって動かし「ここに置く」で設計図になる。資材が運ばれる前なら、置いた設計図をもう一度タップするか「戻す」で取り下げられる。'}設計図に資材が運ばれると建つ。</p>`;
     if(g&&g.sub){const el=body.querySelector(`[data-b="${g.sub}"]`);if(el)el.classList.add('pulse')}
     body.querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>{buildCat=b.dataset.cat;renderSheet()});
     body.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>selectBuild(b.dataset.b));return}
@@ -2419,8 +2417,8 @@ function closeModal(){$('modal').hidden=true;modalOpen=false;if(S){S.pendEvent=n
 // ===== 序盤の案内 =====
 const GOALS=[
  {id:'chop',t:'木を切る',how:'下の「伐採」を押し、森の木をなぞって「決める」を押す。木こりが切りに行く。',tool:'chop',done:()=>S.goals.chop||Object.keys(S.desigList).some(i=>S.desig[i]===D_CHOP)},
- {id:'room',t:'小屋を建てる',how:'「建築」→「部屋」→「木の壁」で5×5マスくらいを四角くなぞり、「予定へ」→「着工」。壁の1マスに「扉」を置く(扉がないと出入りできない)。囲んだ中は屋根つきの部屋になり、床で寝ても野宿より落ち着く。',tool:'build',sub:'wall',done:()=>colonyRooms().length>0},
- {id:'bed',t:'小屋に寝台を置く',how:'「建築」→「家具」→「寝台」を選び、出てきた仮置きをなぞって小屋の中へ動かし「予定に入れる」。人数分入れたら「着工」。部屋の寝台で寝ると気分が上がる。屋根のない外の寝台は、部屋の床より落ち着かない。',tool:'build',sub:'bed',prog:()=>[S.blds.filter(b=>b.type==='bed'&&b.built&&roomOf[idx(b.x,b.y)]).length,aliveCols().length]},
+ {id:'room',t:'小屋を建てる',how:'「建築」→「部屋」→「木の壁」で5×5マスくらいを四角くなぞり、「置く」を押す。壁の1マスに「扉」を置く(扉がないと出入りできない)。囲んだ中は屋根つきの部屋になり、床で寝ても野宿より落ち着く。',tool:'build',sub:'wall',done:()=>colonyRooms().length>0},
+ {id:'bed',t:'小屋に寝台を置く',how:'「建築」→「家具」→「寝台」を選び、出てきた仮置きをなぞって小屋の中へ動かし「ここに置く」。人数分置く。部屋の寝台で寝ると気分が上がる。屋根のない外の寝台は、部屋の床より落ち着かない。',tool:'build',sub:'bed',prog:()=>[S.blds.filter(b=>b.type==='bed'&&b.built&&roomOf[idx(b.x,b.y)]).length,aliveCols().length]},
  {id:'farm',t:'畑を作る',how:'「畑」を押し、倉庫(焚き火の下の四角い区画)の右どなりの草地を5×4マスくらいなぞって「決める」を押す。農夫が種をまく。',tool:'farm',prog:()=>{let n=0;for(let i=0;i<N;i++)if(S.zone[i]===Z_FARM)n++;return[n,20]}},
  {id:'stove',t:'料理台を置く',how:'「建築」→「作業台」→「料理台」を置く。穀物を料理すると、食事で気分が上がる。',tool:'build',sub:'stove',done:()=>S.blds.some(b=>b.type==='stove')},
  {id:'res',t:'研究を始める',how:'「建築」→「作業台」→「研究台」を置き、下のバーを右へ送って「研究」で項目を1つ選ぶ。',tool:()=>S.blds.some(b=>b.type==='rtable')?'res':'build',sub:'rtable',done:()=>S.blds.some(b=>b.type==='rtable')&&(S.research.cur||S.research.done.length)},
