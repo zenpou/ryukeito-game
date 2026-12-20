@@ -388,7 +388,9 @@ const BDEF={
   brew:{n:'醸造樽',cost:{wood:8},work:6,hp:25,c:'#6e4a2c',beauty:0,req:'brew',d:'穀物4から酒2(冬の備蓄用の穀物を残して醸造)。酒は娯楽と気分に効くが禁制品'},
   cell:{n:'牢',cost:{wood:4,stone:6},work:6,hp:60,c:'#4a4c50',beauty:-2,d:'襲撃のあと、倒れて息のある敵を1人捕虜にする。毎日食料1を食べる'},
   ship:{n:'船台',cost:{wood:80,iron:8},work:45,hp:200,c:'#5a4630',req:'shipwright',sand:1,one:1,d:'砂浜に横3×縦2マスで1つだけ。完成して保存食を積めば島を出られる。船が来るたびに必ず見つかる'},
-  post:{n:'看守の詰所',cost:{},work:0,hp:999,c:'#2d3b55',fixed:1}
+  post:{n:'看守の机',cost:{},work:0,hp:999,c:'#2d3b55',fixed:1},
+  gbed:{n:'看守の寝台',cost:{},work:0,hp:999,c:'#5a4f6a',fixed:1},
+  gchest:{n:'配給の棚',cost:{},work:0,hp:999,c:'#6a5232',fixed:1}
 };
 const BUILD_CATS=[{id:'room',n:'部屋',items:['wall','swall','door']},{id:'furn',n:'家具',items:['bed','fire','table','chair','pot','dice']},{id:'work',n:'作業台',items:['stove','rtable','smoke','smelter','bench','brew']},{id:'spec',n:'特別',items:['cell','ship']}];
 const BUILD_MENU=BUILD_CATS.flatMap(c=>c.items);
@@ -506,9 +508,9 @@ function newGame(crime){
     v2:1,gov:pick(Object.keys(GOV)),animals:[],prisoners:[],make:{bow:true,musket:true,ale:true},keepDes:true};S.hide={ale:true,bow:true,musket:true};regenShade();
   S.terr=Uint8Array.from(S.terr);S.feat=Uint8Array.from(S.feat);
   rebuildBldAt();
-  // 詰所と看守
-  addBld('post',32,yOfFb(17),true);
-  S.guards=[mkGuard(31,yOfFb(16)),mkGuard(33,yOfFb(16))];
+  // 詰所(看守の建物)と看守
+  buildGuardHouse();S.ghTried=true;S.gRation=GR_FULL;
+  S.guards=[mkGuard(0),mkGuard(1)];
   // 倉庫区域と最初の物資
   for(let fb=21;fb<=24;fb++)for(let x=28;x<=35;x++)S.zone[idx(x,yOfFb(fb))]=Z_STOCK;
   putItem(idx(28,yOfFb(24)),'wood',50);putItem(idx(29,yOfFb(24)),'wood',30);putItem(idx(30,yOfFb(24)),'grain',45);
@@ -521,11 +523,34 @@ function newGame(crime){
   const n=crime==='family'?5:6, used=new Set();
   for(let k=0;k<n;k++)S.cols.push(mkCol(31+(k%3),yOfFb(26+((k/3)|0)),used,crime));
   assignRoles();calcRooms();spawnAnimals(0);
-  log('第七島に上陸した。看守は2人。まずは寝床と食料を整えよう。','');
+  log('第七島に上陸した。看守は2人で、倉庫の隣の詰所に寝泊まりする。まずは寝床と食料を整えよう。','');
   startCam();miniDefault();
 }
 
-function mkGuard(x,y){return{id:S.nextId++,x:x+.5,y:y+.5,hp:50,maxhp:50,post:{x:32,y:yOfFb(17)},cd:0,hostile:false,path:null,pi:0,repath:0}}
+// ===== 看守の詰所 =====
+// 石の壁で囲った小屋(扉は倉庫側)。中に看守の机・寝台3つ・配給の棚。壊せず、看守がいる間は入植者の部屋にならない
+const GH={x0:36,x1:42,fb0:16,fb1:21,door:[36,18],post:[39,19],beds:[[41,20],[41,19],[41,18]],chest:[37,20]};
+const GR_FULL=48; // 船が棚を満たす配給の数(看守2人が1日2食で12日分)
+function ghTiles(){const o=[];for(let fb=GH.fb0;fb<=GH.fb1;fb++)for(let x=GH.x0;x<=GH.x1;x++)o.push([x,yOfFb(fb)]);return o}
+function buildGuardHouse(){
+  for(const [x,y] of ghTiles()){const i=idx(x,y);if(bAt(i)||S.terr[i]===T_WATER)return false}
+  for(const [x,y] of ghTiles()){const i=idx(x,y);S.feat[i]=F_NONE;if(S.terr[i]===T_STREAM||S.terr[i]===T_MARSH)S.terr[i]=T_GRASS;delete S.items[i];S.zone[i]=0}
+  const fb=y=>fbOf(y),edge=(x,y)=>x===GH.x0||x===GH.x1||fb(y)===GH.fb0||fb(y)===GH.fb1;
+  for(const [x,y] of ghTiles())if(edge(x,y)){const door=x===GH.door[0]&&fb(y)===GH.door[1];const b=addBld(door?'door':'swall',x,y,true);b.guard=1;b.hp=300}
+  addBld('post',GH.post[0],yOfFb(GH.post[1]),true).guard=1;
+  for(const [x,f] of GH.beds)addBld('gbed',x,yOfFb(f),true).guard=1;
+  addBld('gchest',GH.chest[0],yOfFb(GH.chest[1]),true).guard=1;
+  return true;
+}
+function ghPost(){const b=S.blds.find(o=>o.type==='post'&&o.guard)||S.blds.find(o=>o.type==='post');return b?{x:b.x,y:b.y}:{x:32,y:yOfFb(17)}}
+function mkGuard(k){const p=ghPost();const [x,y]=nearestPassable(p.x-1+(k%3),p.y+1);return{id:S.nextId++,x:x+.5,y:y+.5,hp:50,maxhp:50,post:p,cd:0,hostile:false,path:null,pi:0,repath:0,food:80,asleep:false}}
+// 看守がいる間だけ、詰所は看守のもの。独立や山賊の道で看守がいなくなれば、入植者の部屋と寝台になる
+function guardStatus(g){if(g.asleep)return'眠っている';const k=g.task&&g.task.k;if(k==='eat')return'配給を食べている';if(k==='req')return'倉庫の食料を食べに行く';return isNight()?'夜番に立っている':'見回りをしている'}
+function guardHouseText(){const l=guardLive();const per=Math.max(1,l.length)*2;const r=S.gRation||0;
+  return`配給 ${r}食(あと${Math.floor(r/per)}日分。春と秋の船が${GR_FULL}食まで満たす。尽きると看守は倉庫の食料を食べる)<br>${l.map((g,k)=>`看守${k+1}: ${guardStatus(g)}${g.hungry?'(腹を空かせている)':''}`).join(' ・ ')}<br><span class="muted">起きた看守は昼は8マス、夜は4マス先まで見る。看守は夜に眠る${S.susp>=50?'が、疑いが50以上なので毎晩1人が夜番に立つ':'(疑いが50以上になると毎晩1人が夜番に立つ)'}。</span>`}
+function fixedB(b){return !!(BDEF[b.type].fixed||b.guard)}
+function isGuardB(b){return !!(b&&b.guard&&ruled())}
+function freeGuardHouse(){if(S.ghFreed)return;S.ghFreed=true;for(const b of S.blds)if(b.type==='gbed')b.type='bed';roomT=0}
 const COLONIST_ART=['colonist_a','colonist_b','colonist_c'];
 function mkCol(x,y,used,crime){
   let name;do{name=pick(NAMES)}while(used.has(name)&&used.size<NAMES.length);used.add(name);
@@ -663,18 +688,18 @@ function calcRooms(){
     if(open||!built||t>ROOM_MAX)continue;
     if(!hasDoor)doorless++;
     // 鉢植えの豪華さは1部屋3つまで
-    const id=rooms.length;const r={id,size:t,beds:0,fire:false,furn:0,clutter:0,stoneW,hasDoor,i0:s0};let pots=0;
-    for(let k=0;k<t;k++){roomOf[q[k]]=id;const b=bldAt[q[k]];if(b&&b.built){if(b.type==='bed')r.beds++;if(b.type==='fire'&&b.lit!==false)r.fire=true;if(b.type==='pot'&&++pots>3)continue;r.furn+=BDEF[b.type].beauty||0}if(S.items[q[k]])r.clutter++}
+    const id=rooms.length;const r={id,size:t,beds:0,fire:false,furn:0,clutter:0,stoneW,hasDoor,i0:s0,guard:false};let pots=0;
+    for(let k=0;k<t;k++){roomOf[q[k]]=id;const b=bldAt[q[k]];if(isGuardB(b))r.guard=true;if(b&&b.built){if(b.type==='bed')r.beds++;if(b.type==='fire'&&b.lit!==false)r.fire=true;if(b.type==='pot'&&++pots>3)continue;r.furn+=BDEF[b.type].beauty||0}if(S.items[q[k]])r.clutter++}
     rateRoom(r);rooms.push(r)}
   // 「部屋ができた」は扉つきの部屋が増えたときだけ。前回なかった部屋(走査の起点マスで見分ける)の広さを出す
-  const doored=rooms.slice(1).filter(r=>r.hasDoor),n=doored.length;
+  const doored=rooms.slice(1).filter(r=>r.hasDoor&&!r.guard),n=doored.length;
   if(roomCount>=0&&n>roomCount){const r=doored.find(o=>!roomKeys.has(o.i0));toast(r?`部屋ができた(${r.size}マス)。中は屋根つきになる`:'部屋ができた。中は屋根つきになる','good')}
   roomCount=n;roomKeys=new Set(doored.map(r=>r.i0));
   // 扉のない囲みは中に入れない。新しくできたら注意する
   if(doorlessCount>=0&&doorless>doorlessCount)toast('扉のない囲みがある。壁の1マスに扉を置かないと、中へ出入りできない','bad');doorlessCount=doorless;
 }
 // 植民地(森より手前)にある、扉つきの部屋
-function colonyRooms(){return rooms.slice(1).filter(r=>r.hasDoor&&fbOf(iy(r.i0))<=100)}
+function colonyRooms(){return rooms.slice(1).filter(r=>r.hasDoor&&!r.guard&&fbOf(iy(r.i0))<=100)}
 // 部屋の格付け: 家具の豪華さ+石の壁+広さ(寝台1つあたり、上限12)-散らかり
 const ROOM_LV=[[0,'みすぼらしい',-3],[6,'ふつう',0],[15,'居心地がいい',3],[25,'立派',5],[40,'見事',8]];
 function rateRoom(r){r.space=Math.min(12,Math.round(r.size/Math.max(1,r.beds)));r.wallPts=Math.round(r.stoneW*0.5);r.score=r.furn+r.wallPts+r.space-3*r.clutter;let lv=ROOM_LV[0];for(const l of ROOM_LV)if(r.score>=l[0])lv=l;r.lv=lv[1];r.mood=lv[2]}
@@ -682,7 +707,7 @@ function roomAt(x,y){const i=idx(Math.floor(x),Math.floor(y));return rooms[roomO
 // 寝る場所として使える部屋の床(建物がなく、ほかの人が寝ていない)のうち一番近いマス
 function roomFloorFor(c){if(rooms.length<2)return null;const taken=new Set();for(const o of S.cols)if(o!==c&&o.job&&o.job.k==='sleep'&&o.job.floor!=null)taken.add(o.job.floor);
   // 遠すぎる部屋(植民地から見た岩山の廃墟など)へは寝に行かない
-  let best=null,bd=40;for(let i=0;i<N;i++){if(!roomOf[i]||taken.has(i)||bldAt[i]||!passable(i))continue;const d=Math.abs(ix(i)+.5-c.x)+Math.abs(iy(i)+.5-c.y);if(d<bd){bd=d;best=i}}return best}
+  let best=null,bd=40;for(let i=0;i<N;i++){if(!roomOf[i]||taken.has(i)||bldAt[i]||!passable(i)||rooms[roomOf[i]].guard)continue;const d=Math.abs(ix(i)+.5-c.x)+Math.abs(iy(i)+.5-c.y);if(d<bd){bd=d;best=i}}return best}
 function warmAt(x,y){
   if(S.route==='bandit'&&S.research.done.includes('cave')&&fbOf(Math.floor(y))>=101)return true;
   const r=roomAt(x,y);if(r)return r.fire;
@@ -747,7 +772,7 @@ function breakdown(c){
     c.away=true;c.escaped=true;log(`${c.name}(${c.crime})が島の奥へ脱走した。`,'bad');if(ruled())suspAdd(5);allMem('escape','仲間の脱走',-4,DAY*SD);return}
   if(m<20){
     const brawl=c.bad==='喧嘩をする'&&S.cols.some(o=>o!==c&&!o.away&&!o.downed); // 喧嘩をする者は、破綻すると必ず仲間に殴りかかる
-    if(!brawl&&(c.bad==='破綻すると建物を壊す'||rnd()<0.3)){const bs=S.blds.filter(b=>b.built&&!BDEF[b.type].fixed);if(bs.length){const b=pick(bs);b.hp-=20;if(b.hp<=0){removeBld(b)}txt=`${c.name}が荒れて${BDEF[b.type].n}を壊した。`}}
+    if(!brawl&&(c.bad==='破綻すると建物を壊す'||rnd()<0.3)){const bs=S.blds.filter(b=>b.built&&!fixedB(b));if(bs.length){const b=pick(bs);b.hp-=20;if(b.hp<=0){removeBld(b)}txt=`${c.name}が荒れて${BDEF[b.type].n}を壊した。`}}
     if(!txt&&!brawl&&(c.bad==='蓄えに手を出す'||rnd()<0.5)){const v=stockCount().vis,t=v.meal>0?'meal':v.grain>0?'grain':null;if(t){consume(t,Math.min(v[t],t==='meal'?3:4));c.food=Math.min(100,c.food+40);txt=`${c.name}が蓄えの${ITEMS[t].n}をくすねて食べた。`}}
     if(!txt){const o=S.cols.filter(o=>o!==c&&!o.away&&!o.downed);if(o.length){const v=pick(o);damage(v,6,true);addMem(v,'fight','殴られた',-6,DAY*2);txt=`${c.name}が${v.name}に殴りかかった。`}}
     c.brk={t:20};
@@ -768,6 +793,7 @@ function chooseJob(c){
   if(down&&!nearestEnemy(down.x,down.y,14)){c.job={k:'treat',key:'treat'+down.id,target:down.id,st:0};return}
   // 需要
   if(c.food<45||(isNight()&&c.food<60&&!c.asleep)){const s=findFood(c);if(s!=null){c.job={k:'eat',key:'eat'+s,i:s,st:0};return}}
+  if(isNight()&&hideFromEyes()&&c.rest>=15&&c.food>=30&&!c.drafted&&!S.raidActive){CV_ONLY=true;let j=null;try{for(const w of ROLES[c.role].concat(['haul'])){j=findWork(c,w);if(j)break}}finally{CV_ONLY=false}if(j){j.night=true;c.job=j;return}}
   if(isNight()||c.rest<12){c.job={k:'sleep',st:0};return}
   // 緊急: 体力が減っていく病気を誰も看ていなければ、役割に関係なく医術の一番高い者が看に行く(半日放っておかれたら誰でも)
   if(!ROLES[c.role].includes('doctor')){
@@ -801,7 +827,12 @@ function joyJob(c){
 }
 let unreachable={};
 function tryTarget(c,key,i,adj){if(unreachable[c.id+':'+key]>S.t)return false;if(!setPath(c,ix(i),iy(i),adj)){unreachable[c.id+':'+key]=S.t+20;return false}return true}
+// 隠し事を看守の目を盗んでするか(既定で入)。入なら、起きた看守の近くでは隠し事を始めず、看守が眠った夜に夜なべでする
+let CV_ONLY=false;
+function hideFromEyes(){return S.nightHide!==false&&ruled()}
+function eyesOn(c,x,y){return hideFromEyes()&&(nearEyes(c.x,c.y)||nearEyes(x+.5,y+.5))}
 function findWork(c,w){
+  if(CV_ONLY&&w!=='haul'&&w!=='craft'&&w!=='build')return null;
   if(w==='chop'||w==='mine'){
     const want=w==='chop'?D_CHOP:D_MINE;const list=[];for(const k in S.desigList)if(S.desig[k]===want)list.push(+k);
     const sorted=list.filter(i=>!reserved(w+i,c)).sort((a,b)=>md(c,a)-md(c,b));
@@ -809,7 +840,7 @@ function findWork(c,w){
     return null;
   }
   if(w==='build'){
-    const bs=S.blds.filter(b=>!b.built&&!reserved('b'+b.id,c)).sort((a,b)=>md(c,idx(a.x,a.y))-md(c,idx(b.x,b.y)));
+    const bs=S.blds.filter(b=>!b.built&&!reserved('b'+b.id,c)&&(b.type==='ship'?!eyesOn(c,b.x,b.y):!CV_ONLY)).sort((a,b)=>md(c,idx(a.x,a.y))-md(c,idx(b.x,b.y)));
     for(const b of bs.slice(0,8)){
       const need=needOf(b);
       if(need){const src=findStack(c,need.t,true);if(src==null)continue;if(tryTarget(c,'b'+b.id,src,false))return{k:'build',key:'b'+b.id,b:b.id,st:0,src,need}}
@@ -825,7 +856,7 @@ function findWork(c,w){
       else if(z===Z_CACHE&&!S.hide[s.t]&&stockSpace(s.t,k)!=null)cand.push([k,'stock']);
       else if(z!==Z_STOCK&&z!==Z_CACHE){const b=bAt(k);if(b&&!b.built)cand.push([k,'stock']);else cand.push([k,S.hide[s.t]&&cacheSpace(s.t)!=null?'cache':'stock'])}}
     cand.sort((a,b)=>md(c,a[0])-md(c,b[0]));
-    for(const [k,dest] of cand.slice(0,6)){const t=S.items[k].t;const d=dest==='cache'?cacheSpace(t):stockSpace(t,k);if(d==null)continue;if(tryTarget(c,'h'+k,k,false))return{k:'haul',key:'h'+k,src:k,dest:d,st:0}}
+    for(const [k,dest] of cand.filter(([k,dest])=>(dest==='cache'&&ruled())?!eyesOn(c,ix(k),iy(k)):!CV_ONLY).slice(0,6)){const t=S.items[k].t;const d=dest==='cache'?cacheSpace(t):stockSpace(t,k);if(d==null)continue;if(tryTarget(c,'h'+k,k,false))return{k:'haul',key:'h'+k,src:k,dest:d,st:0}}
     return null;
   }
   if(w==='farm'){
@@ -844,16 +875,16 @@ function findWork(c,w){
   }
   if(w==='craft'){
     const cnt=stockCount().vis;
-    const sm=S.blds.find(b=>b.type==='smoke'&&b.built&&!reserved('cr'+b.id,c));
+    const sm=!CV_ONLY&&S.blds.find(b=>b.type==='smoke'&&b.built&&!reserved('cr'+b.id,c));
     if(sm&&(cnt.fish>=2||cnt.meat>=2)){const it=cnt.meat>=2?'meat':'fish';const src=findStack(c,it,false,2);if(src!=null&&tryTarget(c,'cr'+sm.id,src,false))return{k:'craft',key:'cr'+sm.id,b:sm.id,src,in:it,inN:2,out:'smoked',outN:2,time:10,st:0,t:0}}
-    const fu=S.blds.find(b=>b.type==='smelter'&&b.built&&!reserved('cr'+b.id,c));
+    const fu=!CV_ONLY&&S.blds.find(b=>b.type==='smelter'&&b.built&&!reserved('cr'+b.id,c));
     if(fu&&cnt.ore>=2){const src=findStack(c,'ore',false,2);if(src!=null&&tryTarget(c,'cr'+fu.id,src,false))return{k:'craft',key:'cr'+fu.id,b:fu.id,src,in:'ore',inN:2,out:'iron',outN:1,time:15,st:0,t:0}}
     // 工作台: 武器は入植者1人に1つまで作る。醸造樽: 冬の分の穀物を残して酒にする
     const all=stockAll(),nC=aliveCols().length,mk=S.make||{};
-    const wb=S.blds.find(b=>b.type==='bench'&&b.built&&!reserved('cr'+b.id,c));
+    const wb=S.blds.find(b=>b.type==='bench'&&b.built&&!reserved('cr'+b.id,c)&&!eyesOn(c,b.x,b.y));
     if(wb&&mk.musket&&S.research.done.includes('gun')&&cnt.iron>=2&&all.musket<nC){const src=findStack(c,'iron',false,2);if(src!=null&&tryTarget(c,'cr'+wb.id,src,false))return{k:'craft',key:'cr'+wb.id,b:wb.id,src,in:'iron',inN:2,out:'musket',outN:1,time:16,st:0,t:0}}
     if(wb&&mk.bow&&S.research.done.includes('bow')&&cnt.wood>=4&&all.bow<nC){const src=findStack(c,'wood',false,4);if(src!=null&&tryTarget(c,'cr'+wb.id,src,false))return{k:'craft',key:'cr'+wb.id,b:wb.id,src,in:'wood',inN:4,out:'bow',outN:1,time:10,st:0,t:0}}
-    const br=S.blds.find(b=>b.type==='brew'&&b.built&&!reserved('cr'+b.id,c));
+    const br=S.blds.find(b=>b.type==='brew'&&b.built&&!reserved('cr'+b.id,c)&&!eyesOn(c,b.x,b.y));
     if(br&&mk.ale&&cnt.grain>=brewMin()&&all.ale<nC*2+6){const src=findStack(c,'grain',false,4);if(src!=null&&tryTarget(c,'cr'+br.id,src,false))return{k:'craft',key:'cr'+br.id,b:br.id,src,in:'grain',inN:4,out:'ale',outN:2,time:14,st:0,t:0}}
     return null;
   }
@@ -1101,10 +1132,78 @@ function updateGuard(g,dt){
     if(tgt&&td<=WEAP.gmusket.r){if(g.cd<=0){shoot(g,tgt,'gmusket',3,true);g.cd=WEAP.gmusket.cd}return}
     if(tgt){if((g.repath-=dt)<0||!g.path){g.repath=2;g.path=findPath(Math.floor(g.x),Math.floor(g.y),Math.floor(tgt.x),Math.floor(tgt.y),true,5000);g.pi=0}stepMove(g,dt)}return}
   let tgt=null,td=1e9;for(const e of S.enemies){if(e.dead||e.downed)continue;const dp=Math.hypot(e.x-(g.post.x+.5),e.y-(g.post.y+.5));if(dp>12)continue;const d=Math.hypot(e.x-g.x,e.y-g.y);if(d<td){td=d;tgt=e}}
+  if(tgt){g.asleep=false;g.task=null}
   if(tgt&&td<=WEAP.gmusket.r){if(g.cd<=0){shoot(g,tgt,'gmusket',3,false);g.cd=WEAP.gmusket.cd}return}
-  // 詰所の周りをゆっくり巡回
-  if(!g.path||g.pi>=g.path.length){if((g.repath-=dt)<0){g.repath=4+rnd()*4;const [x,y]=nearestPassable(g.post.x+Math.floor(rnd()*9)-4,g.post.y+Math.floor(rnd()*5)-1);g.path=findPath(Math.floor(g.x),Math.floor(g.y),x,y,false,2000);g.pi=0}}
-  else stepMove(g,dt*0.5);
+  guardLife(g,dt);
+}
+// ===== 看守の一日 =====
+// 朝と夕に詰所で配給を食べ、昼は植民地を見回り、夜は詰所の寝台で眠る。
+// 疑いが50以上なら、夜ごとに1人が交代で夜番に立つ(その者は明けてからしばらく眠る)
+function guardLive(){return S.guards.filter(o=>o.hp>0&&!o.hostile)}
+function nightWatcher(){if(!ruled()||S.susp<50)return null;const l=guardLive();if(l.length<2)return null;return l[S.day%l.length]}
+function guardThreat(g){return S.raidActive&&S.enemies.some(e=>!e.dead&&!e.downed&&!e.flee&&Math.hypot(e.x-(g.post.x+.5),e.y-(g.post.y+.5))<20)}
+function guardSleepy(g){const tod=S.t%DAY;if(guardThreat(g))return false;if(tod>=DAYLIGHT)return nightWatcher()!==g;return tod<18&&g.nightDay===S.day-1}
+function mealNo(){const tod=S.t%DAY;return S.day*2+(tod>=42?1:0)}
+function gGo(g,x,y,adj){g.path=findPath(Math.floor(g.x),Math.floor(g.y),x,y,adj,3000);g.pi=0;return !!g.path}
+function gArrive(g,dt,sp){if(g.path&&g.pi<g.path.length){stepMove(g,dt*sp);return g.path?g.pi>=g.path.length:true}return true}
+function guardBed(g){let b=g.bed&&S.blds.find(o=>o.id===g.bed&&o.type==='gbed');if(b)return b;const used=new Set(S.guards.filter(o=>o!==g&&o.hp>0).map(o=>o.bed));b=S.blds.find(o=>o.type==='gbed'&&!used.has(o.id));g.bed=b?b.id:null;return b}
+function guardLife(g,dt){
+  const tod=S.t%DAY,night=tod>=DAYLIGHT;
+  if(night&&nightWatcher()===g)g.nightDay=S.day;
+  // 眠る
+  if(guardSleepy(g)){
+    if(g.asleep)return;
+    if(!g.task||g.task.k!=='sleep'){const b=guardBed(g);const [x,y]=b?[b.x,b.y]:nearestPassable(g.post.x,g.post.y+1);g.task={k:'sleep'};gGo(g,x,y,false)}
+    if(gArrive(g,dt,0.8)){g.asleep=true;g.path=null}
+    return}
+  if(g.asleep){g.asleep=false;g.task=null}
+  if(g.task&&g.task.k==='sleep')g.task=null;
+  // 食事(朝と夕)。夜番は夜のうちに食べない
+  const mn=mealNo();if(g.meal==null)g.meal=mn;
+  if(!night&&tod>=3&&g.meal<mn&&(!g.task||(g.task.k!=='eat'&&g.task.k!=='req'))){
+    const ch=S.blds.find(b=>b.type==='gchest')||S.blds.find(b=>b.type==='post'); // 詰所を建てられなかった古い保存では机で食べる
+    if(S.gRation>0&&ch){g.task={k:'eat',t:3};gGo(g,ch.x,ch.y,true)}
+    else{const k=guardFoodStack(g);if(k!=null){g.task={k:'req',i:k,t:2};gGo(g,ix(k),iy(k),false)}else{g.meal=mn;g.hungry=(g.hungry||0)+1}}}
+  const tk=g.task;
+  if(tk&&tk.k==='eat'){if(!gArrive(g,dt,0.8))return;tk.t-=dt;if(tk.t<=0){if(S.gRation>0){S.gRation--;g.hungry=0}else g.hungry=(g.hungry||0)+1;g.meal=mealNo();g.task=null}return}
+  if(tk&&tk.k==='req'){const s=S.items[tk.i];if(!s||!ITEMS[s.t].food){g.task=null;return}if(!gArrive(g,dt,0.8))return;tk.t-=dt;if(tk.t<=0){const t=s.t;takeItem(tk.i,1);g.hungry=0;g.meal=mealNo();g.task=null;
+    if(S.reqLogDay!==S.day){S.reqLogDay=S.day;log(`詰所の配給が尽き、看守が倉庫の${ITEMS[t].n}を食べている。次の船が棚を満たすまで続く。`,'bad')}}return}
+  // 夜番: 詰所の戸口に立つ
+  if(night){if(!g.path||g.pi>=g.path.length){if((g.repath-=dt)<0){g.repath=6+rnd()*6;const [x,y]=nearestPassable(GH.door[0]-1-Math.floor(rnd()*3),yOfFb(GH.door[1])+Math.floor(rnd()*3)-1);gGo(g,x,y,false)}}else stepMove(g,dt*0.4);return}
+  // 昼の見回り: 詰所の周りと、倉庫・建物の間を歩く
+  if(!g.path||g.pi>=g.path.length){if((g.repath-=dt)<0){g.repath=3+rnd()*5;const pt=guardPatrolPoint(g);gGo(g,pt[0],pt[1],false)}}
+  else stepMove(g,dt*0.55);
+}
+function guardFoodStack(g){const ks=Object.keys(S.items).map(Number).filter(k=>ITEMS[S.items[k].t].food&&S.zone[k]!==Z_CACHE);if(!ks.length)return null;
+  const pref=['meal','smoked','fish','meat','grain'];for(const t of pref){const l=ks.filter(k=>S.items[k].t===t);if(l.length){let best=l[0],bd=1e9;for(const k of l){const d=Math.abs(ix(k)-g.x)+Math.abs(iy(k)-g.y);if(d<bd){bd=d;best=k}}return best}}return ks[0]}
+function guardPatrolPoint(g){
+  if(rnd()<0.4)return nearestPassable(g.post.x+Math.floor(rnd()*9)-6,g.post.y+Math.floor(rnd()*7)-3);
+  const pts=[];for(const b of S.blds)if(b.built&&!b.guard&&b.type!=='wall'&&b.type!=='swall'&&fbOf(b.y)<=60&&Math.hypot(b.x-g.post.x,b.y-g.post.y)<32)pts.push([b.x,b.y]);
+  for(let k=0;k<4;k++){const i=Math.floor(rnd()*N);if(S.zone[i]===Z_STOCK)pts.push([ix(i),iy(i)])}
+  for(const k in S.items)if(S.zone[k]===Z_STOCK&&rnd()<0.2)pts.push([ix(+k),iy(+k)]);
+  if(!pts.length)return nearestPassable(g.post.x,g.post.y+2);const p=pick(pts);return nearestPassable(p[0]+Math.floor(rnd()*3)-1,p[1]+Math.floor(rnd()*3)-1);
+}
+// ===== 看守の目と隠し事 =====
+// 起きている看守は、昼は8マス、夜(暗い)は4マス先まで見える。眠っている看守は何も見ない
+function guardEyes(){if(!ruled())return[];return S.guards.filter(g=>g.hp>0&&!g.hostile&&!g.asleep)}
+function eyeR(){return isNight()?4:8}
+function seenBy(x,y){const r=eyeR();for(const g of guardEyes())if(Math.hypot(g.x-x,g.y-y)<=r)return g;return null}
+function nearEyes(x,y,pad=3){const r=eyeR()+pad;return guardEyes().some(g=>Math.hypot(g.x-x,g.y-y)<=r)}
+// 隠し事: 隠し場所へ運ぶ、禁制品を作る、船を造る
+function covertKind(c){const j=c.job;if(!j||c.away)return null;
+  if(c.carry&&ITEMS[c.carry.t]&&ITEMS[c.carry.t].ban)return'ban';
+  if(j.k==='haul'&&j.st===1&&S.zone[j.dest]===Z_CACHE)return'cache';
+  if(j.k==='craft'&&j.st===1&&ITEMS[j.out].ban)return'make';
+  if(j.k==='build'){const b=S.blds.find(o=>o.id===j.b);if(b&&b.type==='ship')return'ship'}
+  return null}
+// 看守に見られたら、1つの仕事につき1度だけ見咎められるかを振る(35%)
+function covertWatch(){
+  if(!ruled())return;
+  for(const c of S.cols){const k=covertKind(c);if(!k||c.job.seen)continue;const g=seenBy(c.x,c.y);if(!g)continue;c.job.seen=true;if(rnd()>=0.35)continue;
+    if(k==='ban'){if(inspect(`${c.name}を見咎めた看守`))autoPause(false)}
+    else if(k==='cache'){S.cacheSeen=true;const v=suspAdd(3);log(`看守が、${c.name}が森へ荷を運ぶのを見咎めた。疑い+${v}。次の季節の始めは、隠し場所が見つかりやすい(2倍)。`,'bad');autoPause(false)}
+    else if(k==='make'){const out=c.job.out;c.carry=null;c.job=null;c.path=null;S.make[out]=false;const v=suspAdd(ITEMS[out].ban);log(`看守が、${c.name}が${ITEMS[out].n}を作っているところを見つけた。材料は没収され、疑い+${v}。${ITEMS[out].n}を作るのは止めた。`,'bad');inspect('作業場を検めた看守');autoPause(false)}
+    else if(k==='ship'){if(!S.shipWarned){S.shipWarned=true;const v=suspAdd(10);log(`看守が、${c.name}が浜で材木を組むのを見咎めた。疑い+${v}。次に見つかれば船は焼かれる。`,'bad');autoPause(false)}else if(shipFound('看守'))autoPause(false)}}
 }
 function guardDamage(g,d){const was=g.hp>0;g.hp-=d;if(was&&g.hp<=0){toast('看守が倒れた','bad');if(g.hostile){dropNear(idx(Math.floor(g.x),Math.floor(g.y)),'musket',1);toast('看守の銃を奪った','good')}}}
 // 看守への被弾も damage 経由で処理する
@@ -1180,7 +1279,9 @@ function inspect(who){
 function shipBld(){return S.blds.find(b=>b.type==='ship')}
 function shipFound(who){const b=shipBld();if(!b)return'';removeBld(b);S.shipWarned=false;const v=suspAdd(30);allMem('shipburn','船を焼かれた',-6,DAY*SD);const txt=`${who}が砂浜の船台を見つけた。船は焼かれ、疑い+${v}。`;log(txt,'bad');return txt}
 // 看守を失ったままにはならない: 次の船が2人まで補充し、取り調べで疑いが増える
-function refillGuards(){if(!ruled())return;const live=S.guards.filter(g=>g.hp>0);if(live.length>=2)return;const n=2-live.length;S.guards=live;for(let q=0;q<n;q++)S.guards.push(mkGuard(31+q*2,yOfFb(16)));const v=suspAdd(5);log(`船が看守を${n}人補充した。看守を失った件は、たとえ襲撃であっても囚人の落ち度とされ、取り調べで疑い+${v}。`,'bad')}
+// 春と秋の船が詰所の配給の棚を満たす(看守2人の12日分)。看守が3人いると足りず、残りは倉庫から食べる
+function shipRations(){if(!ruled())return;S.gRation=Math.max(S.gRation||0,GR_FULL)}
+function refillGuards(){if(!ruled())return;shipRations();const live=S.guards.filter(g=>g.hp>0);if(live.length>=2)return;const n=2-live.length;S.guards=live;for(let q=0;q<n;q++)S.guards.push(mkGuard(live.length+q));const v=suspAdd(5);log(`船が看守を${n}人補充した。看守を失った件は、たとえ襲撃であっても囚人の落ち度とされ、取り調べで疑い+${v}。`,'bad')}
 function sailAway(){
   const b=shipBld();if(!b||!b.built)return;const n=aliveCols().length,need=n*3;
   if(stockAll().smoked<need){toast(`保存食が足りない(燻製${need}が要る)`,'bad');return}
@@ -1224,7 +1325,8 @@ function onSeasonStart(sea,yr){
   // 隠し場所の発覚
   const gf=gov().find||1;
   if(S.day>0){const h=stockCount().hid;const any=Object.values(h).some(v=>v>0);
-    if(any&&watched()){const p=0.05*(S.susp>=50?2:1)*gf;if(rnd()<p){const ban=BANNED.some(t=>h[t]>0)?10:0;for(const k of Object.keys(S.items))if(S.zone[k]===Z_CACHE)delete S.items[k];const v=suspAdd(20+ban);log(`看守が森の隠し場所を見つけた。中身は没収され、疑い+${v}${ban?'(禁制品も出てきた)':''}。`,'bad');autoPause(false)}}}
+    if(any&&watched()){const p=0.05*(S.susp>=50?2:1)*gf*(S.cacheSeen?2:1);if(rnd()<p){const ban=BANNED.some(t=>h[t]>0)?10:0;for(const k of Object.keys(S.items))if(S.zone[k]===Z_CACHE)delete S.items[k];const v=suspAdd(20+ban);log(`看守が森の隠し場所を見つけた。中身は没収され、疑い+${v}${ban?'(禁制品も出てきた)':''}。`,'bad');autoPause(false)}}}
+  S.cacheSeen=false;
   // 看守の見回り: 見える所に禁制品(酒・弓・銃)があると見つかる。造りかけの船も見つかる
   if(S.day>0&&watched()){
     if(rnd()<0.2*gf*(S.susp>=50?1.5:1)&&inspect('見回りの看守'))autoPause(false);
@@ -1265,13 +1367,13 @@ function seasonSummary(){
     <div class="sec">次の季節</div><p>${fc}</p>`,persist:true,buttons:[{label:'続ける',primary:true}]});
 }
 function tribFormula(){
-  const n=aliveCols().length;let bp=0;for(const b of S.blds)if(b.built&&!BDEF[b.type].fixed){for(const t in BDEF[b.type].cost)bp+=BDEF[b.type].cost[t]*ITEMS[t].p}bp/=10;
+  const n=aliveCols().length;let bp=0;for(const b of S.blds)if(b.built&&!fixedB(b)){for(const t in BDEF[b.type].cost)bp+=BDEF[b.type].cost[t]*ITEMS[t].p}bp/=10;
   let a=(40+25*n+0.5*bp+0.2*Math.max(0,S.lastStores-100))*CRIME_START[S.crime].k;
   return a;
 }
 // 「納め」画面に出す、来年の納めの算定の目安
 function tribNote(){
-  const n=aliveCols().length;let bp=0;for(const b of S.blds)if(b.built&&!BDEF[b.type].fixed){for(const t in BDEF[b.type].cost)bp+=BDEF[b.type].cost[t]*ITEMS[t].p}bp/=10;
+  const n=aliveCols().length;let bp=0;for(const b of S.blds)if(b.built&&!fixedB(b)){for(const t in BDEF[b.type].cost)bp+=BDEF[b.type].cost[t]*ITEMS[t].p}bp/=10;
   const k=CRIME_START[S.crime].k,g=gov().trib||1,st=Math.max(0,S.lastStores-100);
   return`納めの算定(春に告げる量の目安): (基本40 + 人数${n}×25 + 建物${Math.round(bp*0.5)} + 前年秋に残った蓄えの余り${Math.round(st*0.2)}) × 罪状${k}${g!==1?` × 総督${g}`:''} ≒ ${Math.round(tribFormula()*g)}点。1年目は7割、2年目は8割${S.route==='pardon'?'、恩赦の道の5年目は1.5倍(疑い10ごとに+5%)':''}。人数・建物・残した見える蓄えが多いほど増える(隠し場所の分は数えない)。`}
 // その年に告げる納めの量(1年目6割・2年目8割、恩赦の道の5年目は大口)
@@ -1403,7 +1505,7 @@ function punishment(){
       const v=aliveCols().filter(c=>!c.downed).sort((a,b)=>(b.crime==='傷害'||b.crime==='放火'?1:0)-(a.crime==='傷害'||a.crime==='放火'?1:0));const taken=v.slice(0,Math.min(2,Math.max(0,v.length-1)));
       for(const c of taken)takeAway(c);
       const cnt=stockCount().vis;for(const t in cnt)consume(t,Math.floor(cnt[t]/2));
-      S.guards.push(mkGuard(32,yOfFb(15)));S.susp=50;
+      S.guards.push(mkGuard(S.guards.length));S.susp=50;
       log(`懲罰を受け入れた。${taken.map(c=>c.name).join('と')}が連れて行かれた。`,'bad');allMem('punish','懲罰',-10,DAY*SD);
       const yr=yearOf(S.day);closeModal();
       if(yr===4&&!S.route){routeChoice([])}else{const a=tribFor(yr);S.trib={amount:a,des:pick(['wood','stone','grain']),year:yr,paid:false,announced:true};toast(`今年の納めは${a}点(指定: ${ITEMS[S.trib.des].n})`,'')}
@@ -1449,7 +1551,7 @@ function chooseRoute(r){
     // 岩山には木がない。廃墟に残っていた古材で、最低限の薪(木材15)は手元に残る
     if((keep.wood||0)<15)keep.wood=15;
     if(!bldAt[idx(29,yOfFb(106))])addBld('door',29,yOfFb(106),true);
-    for(const b of S.blds.slice())if(fbOf(b.y)<=100&&!BDEF[b.type].fixed)removeBld(b);
+    for(const b of S.blds.slice())if(fbOf(b.y)<=100&&!fixedB(b))removeBld(b);
     for(let i=0;i<N;i++){if(S.zone[i]&&fbOf(iy(i))<=100){S.zone[i]=0}S.desig[i]=0}S.desigList={};S.crop={};
     for(let fb=107;fb<=109;fb++)for(let x=27;x<=31;x++)S.zone[idx(x,yOfFb(fb))]=Z_STOCK;
     let off=0;for(const t in keep){dropNear(idx(27+(off%5),yOfFb(109-Math.floor(off/5))),t,keep[t]);off++}
@@ -1526,6 +1628,8 @@ function pickEvent(sea,avoid=[]){
 function updateEvents(){
   if(modalOpen||!S.evq||!S.evq.length||S.raidActive||S.over)return;
   if(S.t<S.evq[0].at)return;
+  // 密輸船は夜の入り江に来る(看守が眠っていれば取引を知られない)
+  if(S.evq[0].k==='pirate'&&S.route!=='bandit'&&!isNight())return;
   // 答えを選ぶまで pendEvent に残す(読み込み直しても消えず、出し直せる)。答えずに済む出来事はすぐ消す
   const e=S.evq.shift();S.lastEv=e.k;S.pendEvent=e.k;fireEvent(e.k);if(!modalOpen)S.pendEvent=null;
   // 予約が近すぎるとき(古い保存など)は、次の出来事を1日あとへずらす
@@ -1542,10 +1646,10 @@ function fireEvent(k){
     if(stockAll().ale>=6)offers.push({label:'酒6を渡し、金貨2を受け取る',fn:()=>{consume('ale',6,true);S.gold=(S.gold||0)+2;return'金貨2を手に入れた'}});
     if((S.gold||0)>=3)offers.push({label:'金貨3を払い、マスケット銃1を買う',fn:()=>{S.gold-=3;dropNear(dropPt(),'musket',1);return`${place}にマスケット銃1が届いた${watched()?'(禁制品。隠し場所へ運ばせよう)':''}`}});
     // 夜の入り江での取引なので、看守の目があっても気づかれるのは一部(疑い+6)
-    const watch=watched();
+    const watch=watched()&&guardEyes().length>0; // 看守が皆眠っている夜なら知られない
     const btns=offers.map(o=>({label:o.label,sub:`取引で友好+5${watch?`。看守に知られて疑い+${sv(6)}`:''}`,fn:()=>{const r=o.fn();frAdd('pirate',5);const v=watch?suspAdd(6):0;closeModal();log(`${hills?'密輸業者':'密輸船'}と取引した。${r}。${watch?`看守が帳面に書き留めた(疑い+${v})。`:''}`,'')}}));
     btns.push({label:'断る',sub:'友好−10。敵意が強まると海賊の襲撃が増える',primary:!offers.length,fn:()=>{frAdd('pirate',-10);closeModal();log(`${hills?'密輸業者':'密輸船'}を追い返した。海賊の友好−10。`,'')}});
-    showModal({eyebrow:ey,title:hills?'密輸業者':'密輸船',body:`<p>${hills?'密輸業者の一団が、山の裏道を通って荷を担いできた。頭目は背負子を叩いて笑う。':'夜の入り江に灯りのない船が着いた。船長は木箱を叩いて笑う。'}「帳簿に載らない品がある。何と替える?」</p><p class="muted" style="font-size:12px">海賊・密輸業者の友好 ${S.fr.pirate}(${frLabel(S.fr.pirate)})。${ruled()?'金貨は秋の船で看守の買収に使え、密輸船から銃も買える。':'金貨で密輸業者から銃が買える。'}酒は金貨に替わる。${offers.length?'':'今は替えられる蓄えがない(穀物15・木材20・石15・酒6のどれかが要る)。'}</p>`,buttons:btns});
+    showModal({eyebrow:ey,title:hills?'密輸業者':'密輸船',body:`<p>${hills?'密輸業者の一団が、山の裏道を通って荷を担いできた。頭目は背負子を叩いて笑う。':'夜の入り江に灯りのない船が着いた。船長は木箱を叩いて笑う。'}「帳簿に載らない品がある。何と替える?」</p><p class="muted" style="font-size:12px">${ruled()?(watch?'夜番の看守が起きている。':'看守は詰所で眠っている。取引を知られる心配はない。'):''}海賊・密輸業者の友好 ${S.fr.pirate}(${frLabel(S.fr.pirate)})。${ruled()?'金貨は秋の船で看守の買収に使え、密輸船から銃も買える。':'金貨で密輸業者から銃が買える。'}酒は金貨に替わる。${offers.length?'':'今は替えられる蓄えがない(穀物15・木材20・石15・酒6のどれかが要る)。'}</p>`,buttons:btns});
     autoPause(false);return;
   }
   if(k==='native'){
@@ -1682,7 +1786,10 @@ function sim(dt){
     spawnRaid(r.kind,pts,{bandit:'山賊団',pirate:'海賊',native:'先住民の戦士',soldier:'討伐隊'}[r.kind])}
   for(const c of S.cols)updateCol(c,dt,ndt);
   for(const e of S.enemies)updateEnemy(e,dt);
+  if(!S.ghTried){S.ghTried=true;if(ruled()&&!S.blds.some(b=>b.guard)&&buildGuardHouse()){for(const b of S.blds.filter(o=>o.type==='post'&&!o.guard))removeBld(b);const p=ghPost();for(const g of S.guards){g.post=p;const [x,y]=nearestPassable(Math.floor(g.x),Math.floor(g.y));g.x=x+.5;g.y=y+.5;g.path=null}roomT=0}if(S.gRation==null)S.gRation=GR_FULL}
+  if(!ruled()&&!S.ghFreed)freeGuardHouse();
   for(const g of S.guards)updateGuard(g,dt);
+  S.cvT=(S.cvT||0)-dt;if(S.cvT<=0){S.cvT=0.5;covertWatch()}
   for(const a of S.animals)updateAnimal(a,dt);
   S.guards=S.guards.filter(g=>g.hp>0||!g.hostile);
   if(S.raidActive)raidCheckEnd();
@@ -1770,7 +1877,7 @@ function render(){
     drawPerson(x+.5,y+.5,'#8b6a5a','#f0c9b8','囚',false,false,false,p.u==='soldier'?'soldier':p.u==='native'?'islander':p.u==='bandit'?'bandit':p.u==='pirclub'?'pirate_club':'pirate');
     ctx.strokeStyle='rgba(20,22,26,.85)';ctx.lineWidth=.06;ctx.beginPath();for(let k=0;k<4;k++){ctx.moveTo(x+.2+k*.2,y+.08);ctx.lineTo(x+.2+k*.2,y+.92)}ctx.stroke()}
   // 人
-  for(const g of S.guards)if(g.hp>0)drawPerson(g.x,g.y,g.hostile?'#7a2f2f':'#34476b','#c9d3e6','看',false,false,false,'guard',g.hostile);
+  for(const g of S.guards)if(g.hp>0){drawPerson(g.x,g.y,g.hostile?'#7a2f2f':'#34476b','#c9d3e6','看',false,false,false,'guard',g.hostile);if(g.asleep&&detail){ctx.fillStyle='#bcc8ff';ctx.font='bold 0.32px sans-serif';ctx.fillText('z',g.x+.35,g.y-.45)}}
   for(const e of S.enemies){if(e.dead)continue;const enemyAsset=e.u==='soldier'?'soldier':e.u==='native'?'islander':e.u==='bandit'?'bandit':e.u==='pirclub'?'pirate_club':'pirate';drawPerson(e.x,e.y,e.downed?'#4a3a36':'#8b3a2a','#f0c9b8',e.u==='soldier'?'兵':e.u==='native'?'先':e.u==='bandit'?'賊':'海',e.downed,false,false,enemyAsset,true);if(!e.downed)hpBar(e.x,e.y,e.hp/e.maxhp)}
   for(const c of S.cols){if(c.away)continue;drawPerson(c.x,c.y,c.downed?'#5c5650':'#d8c8a2','#1a1a1a',c.name[0],c.downed,c.drafted,c===selected,c.appearance||COLONIST_ART[c.id%COLONIST_ART.length]);if(c.asleep&&detail){ctx.fillStyle='#bcc8ff';ctx.font='bold 0.32px sans-serif';ctx.fillText('z',c.x+.35,c.y-.45)}if(c.hp<c.maxhp)hpBar(c.x,c.y,Math.max(0,c.hp)/c.maxhp);if(c.carry&&detail){const carryAsset=c.carry.t==='ore'?'items/ore':c.carry.t;if(!drawAsset(carryAsset,c.x+.1,c.y-.1,.3,.3)){ctx.fillStyle=ITEMS[c.carry.t].c;ctx.fillRect(c.x+.18,c.y-.05,.22,.22)}}}
   // 演出
@@ -1861,7 +1968,8 @@ function drawBuildingArt(b,alpha=1) {
   if (!crop) {
     if (b.type==='post') return drawAsset('post',x-.5,y-.5,2,2,alpha);
     if (b.type==='ship') return drawAsset('ship',x-1,y-1,3,2,alpha);
-    const key=b.type==='fire' && b.lit===false ? 'fire_out' : b.type;
+    if (b.type==='gchest') return false;
+    const key=b.type==='fire' && b.lit===false ? 'fire_out' : b.type==='gbed' ? 'bed' : b.type;
     return drawAsset(key,x-.04,y-.04,1.08,1.08,alpha);
   }
   const key=b.type==='wall' ? 'wall_wood' : 'wall_stone';
@@ -1898,7 +2006,7 @@ function drawBld(b){
   switch(b.type){
     case 'wall':case 'swall':ctx.fillRect(x,y,1.01,1.01);ctx.fillStyle='rgba(255,255,255,.1)';ctx.fillRect(x,y,1,.2);ctx.fillStyle='rgba(0,0,0,.25)';ctx.fillRect(x,y+.8,1,.2);break;
     case 'door':ctx.fillRect(x+.1,y+.1,.8,.8);ctx.fillStyle='#3b2817';ctx.fillRect(x+.45,y+.1,.1,.8);break;
-    case 'bed':ctx.fillRect(x+.15,y+.08,.7,.84);ctx.fillStyle='#c9bfae';ctx.fillRect(x+.2,y+.12,.6,.22);break;
+    case 'gbed':case 'bed':ctx.fillRect(x+.15,y+.08,.7,.84);ctx.fillStyle='#c9bfae';ctx.fillRect(x+.2,y+.12,.6,.22);break;
     case 'fire':ctx.fillRect(x+.1,y+.1,.8,.8);if(b.lit!==false){ctx.fillStyle='#e07a2e';ctx.beginPath();ctx.arc(x+.5,y+.55,.2,0,7);ctx.fill();ctx.fillStyle='#ffd27a';ctx.beginPath();ctx.arc(x+.5,y+.58,.09,0,7);ctx.fill()}break;
     case 'stove':ctx.fillRect(x+.08,y+.15,.84,.7);ctx.fillStyle='#2a2420';ctx.fillRect(x+.2,y+.25,.25,.25);ctx.fillRect(x+.55,y+.25,.25,.25);break;
     case 'rtable':ctx.fillRect(x+.08,y+.2,.84,.6);ctx.fillStyle='#e8e0cc';ctx.fillRect(x+.2,y+.3,.3,.22);break;
@@ -1912,6 +2020,7 @@ function drawBld(b){
     case 'brew':ctx.beginPath();ctx.ellipse(x+.5,y+.52,.36,.4,0,0,7);ctx.fill();ctx.strokeStyle='#2a2420';ctx.lineWidth=.06;ctx.beginPath();ctx.moveTo(x+.16,y+.36);ctx.lineTo(x+.84,y+.36);ctx.moveTo(x+.16,y+.68);ctx.lineTo(x+.84,y+.68);ctx.stroke();ctx.fillStyle='#c9973a';ctx.fillRect(x+.44,y+.46,.12,.12);break;
     case 'cell':ctx.fillRect(x+.04,y+.04,.92,.92);ctx.strokeStyle='#1d1f22';ctx.lineWidth=.06;ctx.beginPath();for(let k=0;k<4;k++){ctx.moveTo(x+.2+k*.2,y+.08);ctx.lineTo(x+.2+k*.2,y+.92)}ctx.stroke();ctx.strokeRect(x+.06,y+.06,.88,.88);break;
     case 'ship':ctx.beginPath();ctx.moveTo(x-.9,y+.3);ctx.lineTo(x+1.9,y+.3);ctx.lineTo(x+1.5,y+.95);ctx.lineTo(x-.5,y+.95);ctx.closePath();ctx.fill();ctx.fillStyle='#3b2817';ctx.fillRect(x+.46,y-.75,.08,1.05);ctx.fillStyle='#e9e1cc';ctx.beginPath();ctx.moveTo(x+.56,y-.7);ctx.lineTo(x+1.3,y+.15);ctx.lineTo(x+.56,y+.15);ctx.closePath();ctx.fill();break;
+    case 'gchest':ctx.fillRect(x+.08,y+.12,.84,.76);ctx.fillStyle='#3b2817';ctx.fillRect(x+.08,y+.46,.84,.06);ctx.fillStyle='#d8c8a2';{const n=Math.min(6,Math.ceil((S.gRation||0)/8));for(let k=0;k<n;k++)ctx.fillRect(x+.16+(k%3)*.24,y+(k<3?.2:.56),.16,.18)}break;
     case 'post':ctx.fillRect(x-.2,y-.2,1.4,1.4);ctx.fillStyle='#c9d3e6';ctx.fillRect(x+.42,y-.6,.06,.5);ctx.fillStyle='#8b2f2f';ctx.fillRect(x+.48,y-.6,.35,.22);break;
   }
 }
@@ -2073,7 +2182,7 @@ function buildHint(){ // 建築中の下の帯
     h=`<b>${d.n}</b> ${late?'<span class="ng">資材が運ばれ始めている(「取消」で解体)</span>':again?'<span class="ng">置いた設計図。もう一度押すと取り下げる</span>':why?`<span class="ng">置けない: ${esc(why)}</span>`:costText(d.cost)}<small>どこをなぞっても動く・同じ所を2回タップでも置ける・${panShort()}</small>`;
     ok.disabled=(!!why&&!again)||late;ok.textContent=again?'取り下げる':'ここに置く'}
   $('hintText').innerHTML=h}
-function cancelBuilding(i,single){const b=coverBld(i);return b&&(!b.built||(single&&!BDEF[b.type].fixed))?b:null}
+function cancelBuilding(i,single){const b=coverBld(i);return b&&(!b.built||(single&&!fixedB(b)))?b:null}
 // 畑にできるマス、隠し場所を置ける列(森の区域。山賊の道ではどこでも)
 function farmable(i){return(S.terr[i]===T_GRASS||S.terr[i]===T_MARSH)&&!S.feat[i]&&!coverBld(i)&&!S.zone[i]}
 function cacheArea(y){const fb=fbOf(y);return(fb>=61&&fb<=100)||S.route==='bandit'}
@@ -2130,6 +2239,7 @@ function placeBlock(type,x,y,ignorePlans){
     return null}
   if(!ignorePlans){const p=coverPlan(x,y);if(p&&!(type==='door'&&isWallType(p.t)))return BDEF[p.t].n+'の予定がある'}
   {const b=coverBld(i);if(b&&!bldAt[i])return bName(b)+'がある'}
+  if(type==='door'&&bldAt[i]&&bldAt[i].guard)return'看守の詰所の壁';
   if(type==='door'&&bldAt[i]&&(bldAt[i].type==='wall'||bldAt[i].type==='swall'))return null;
   if(S.terr[i]===T_WATER)return'海の上';if(d.sand&&S.terr[i]!==T_SAND)return'砂浜にだけ置ける';
   if(d.one&&(S.blds.some(b=>b.type===type)||plans.some(p=>p.t===type&&!(p.x===x&&p.y===y))))return'もう1つある';
@@ -2228,11 +2338,14 @@ function showInfo(en){
   }else if(en){box.dataset.who='';box.innerHTML=`<div class="row" style="justify-content:space-between"><h3>${UNITS[en.u].n}</h3><button id="infoClose">×</button></div><div class="muted">${WEAP[UNITS[en.u].w].n}を持っている。体力 ${Math.max(0,Math.round(en.hp))}</div>`}
   else if(selTile!=null){box.dataset.who='';const i=selTile;const parts=[];const tn=['海','砂浜','草地','湿地','岩山の地面','小川'][S.terr[i]];parts.push(tn);const fb=fbOf(iy(i));parts.push(fb<=15?'海岸':fb<=60?'植民地':fb<=100?'森':'岩山');
     if(S.feat[i])parts.push(['','木','岩','鉄鉱石'][S.feat[i]]);const b=coverBld(i);if(b)parts.push(bName(b)+(b.built?'':b.type==='ship'?`(造りかけ ${shipPct(b)}%)`:'(設計図)'));
+    const gOn=S.guards.filter(g=>g.hp>0&&!g.hostile&&Math.floor(g.x)===ix(i)&&Math.floor(g.y)===iy(i));
+    const ghHere=ruled()&&(isGuardB(b)||(rooms[roomOf[i]]&&rooms[roomOf[i]].guard)||gOn.length);
+    if(ghHere&&!(b&&b.type==='post'))parts.push('看守の詰所');
     if(b&&b.type==='cell'){const pr=S.prisoners.find(o=>o.cell===b.id);parts.push(pr?`捕虜: ${UNITS[pr.u].n}の${pr.name}`:'空き')}
     if((S.animals||[]).some(a=>Math.floor(a.x)===ix(i)&&Math.floor(a.y)===iy(i)))parts.push('鹿');const s=S.items[i];if(s)parts.push(`${ITEMS[s.t].n}×${s.n}`);
     if(S.zone[i])parts.push(['','倉庫','畑','隠し場所'][S.zone[i]]);const cr=S.crop[i];if(cr&&cr.g>0)parts.push(cr.g>=1?'実っている':`育ち ${Math.round(cr.g*100)}%`);
-    const rm=rooms[roomOf[i]];const rl=rm?`<div class="muted" style="margin-top:4px">部屋 ${rm.size}マス・寝台${rm.beds}: <b style="color:var(--parch)">${rm.lv}</b>(${rm.score}点 = 家具${rm.furn}+広さ${rm.space}${rm.wallPts?`+石の壁${rm.wallPts}`:''}${rm.clutter?`−散らかり${rm.clutter*3}`:''})${rm.mood?` 寝ると気分${rm.mood>0?'+':''}${rm.mood}`:''}${rm.beds>=5?' ・ 雑居房−2':''}${rm.hasDoor?'':' ・ <span style="color:#f1b49b">扉がない(出入りできない)</span>'}</div>`:'';
-    const ws=b&&b.built?workStatus(b):'';
+    const rm=rooms[roomOf[i]];const rl=rm&&!rm.guard?`<div class="muted" style="margin-top:4px">部屋 ${rm.size}マス・寝台${rm.beds}: <b style="color:var(--parch)">${rm.lv}</b>(${rm.score}点 = 家具${rm.furn}+広さ${rm.space}${rm.wallPts?`+石の壁${rm.wallPts}`:''}${rm.clutter?`−散らかり${rm.clutter*3}`:''})${rm.mood?` 寝ると気分${rm.mood>0?'+':''}${rm.mood}`:''}${rm.beds>=5?' ・ 雑居房−2':''}${rm.hasDoor?'':' ・ <span style="color:#f1b49b">扉がない(出入りできない)</span>'}</div>`:'';
+    const ws=ghHere?guardHouseText():b&&b.built?workStatus(b):'';
     box.innerHTML=`<div class="row" style="justify-content:space-between"><span>${parts.map(esc).join(' ・ ')}</span><button id="infoClose">×</button></div>${ws?`<div style="margin-top:4px;font-size:12px">${ws}</div>`:''}${rl}`}
   else{box.hidden=true;return}
   box.hidden=false;const cl=$('infoClose');if(cl)cl.onclick=()=>{selected=null;selTile=null;box.hidden=true};
@@ -2371,8 +2484,11 @@ function renderSheet(){
       const opts=[[B('bench')&&S.research.done.includes('bow'),'bow','弓'],[B('bench')&&S.research.done.includes('gun'),'musket','マスケット銃'],[B('brew'),'ale','酒']].filter(e=>e[0]);
       if(has||opts.length)head+=`<div class="card"><h4><span>禁制品</span><small>酒・弓・銃</small></h4>
         ${l.length&&watched()?`<div style="color:#f1b49b;font-size:13px">見える所にある: ${l.join('、')}。森に隠し場所を作れば運ばれる。</div>`:''}
-        <div class="muted" style="font-size:12px">見える所の禁制品は、季節ごとの看守の見回り(2割ほど)と、秋の船の検めで見つかり、没収と疑い(酒+5、弓+10、銃+20)になる。隠し場所の分は見つからず、戦いや狩りにはそのまま使える。看守の前で弓や銃を使うと疑い+5。</div>
+        <div class="muted" style="font-size:12px">見える所の禁制品は、季節ごとの看守の見回り(2割ほど)と、秋の船の検め、起きている看守のそばで運んだときに見つかり、没収と疑い(酒+5、弓+10、銃+20)になる。隠し場所の分は見つからず、戦いや狩りにはそのまま使える。看守の前で弓や銃を使うと疑い+5。</div>
         ${opts.length?`<div class="chips">${opts.map(e=>`<label class="chip ${mk[e[1]]?'hot':''}" style="display:flex;gap:4px;align-items:center"><input type="checkbox" data-mk="${e[1]}" ${mk[e[1]]?'checked':''}>${e[2]}を作る</label>`).join('')}</div>`:''}</div>`}
+    if(ruled())head+=`<div class="card"><h4><span>看守の目</span><small>${isNight()?(guardEyes().length?'夜番が起きている':'看守は就寝中'):'見回り中'}</small></h4>
+        <label class="row" style="gap:6px;align-items:center;font-size:13px"><input type="checkbox" id="nightHideS" ${S.nightHide!==false?'checked':''}>隠し事は看守の目を盗んでする</label>
+        <div class="muted" style="font-size:12px">隠し事 = 隠し場所へ運ぶ・禁制品を作る・船を造る。起きている看守(昼は8マス、夜は4マス先まで見える)に見られると、3割5分で見咎められる(運んでいる禁制品は没収、隠し場所は次の季節に見つかりやすく(2倍)、作りかけは没収、船は怪しまれる)。印を付けておくと、看守の近くでは隠し事を始めず、看守が眠った夜に寝る前の夜なべでする(そのぶん寝不足になる)。看守は夜、倉庫の隣の詰所で眠るが、疑いが50以上だと毎晩1人が夜番に立つ。</div></div>`;
     {const sb=shipBld();if(sb){const n=aliveCols().length,need=n*3,have=stockAll().smoked;
       head+=`<div class="card"><h4><span>船</span><small>${sb.built?'完成':`造りかけ ${shipPct(sb)}%`}</small></h4><div style="font-size:12px">${sb.built?`燻製${need}(1人3つ)を積めば出航できる。今ある燻製は${have}。`:`${Object.entries(BDEF.ship.cost).map(([t,n])=>`${ITEMS[t].n} ${Math.min(n,sb.del[t]||0)}/${n}`).join('、')}、作業${BDEF.ship.work}。資材がそろうと大工が組み上げる。`}${ruled()?`春と秋の船には必ず見つかり、焼かれて疑い+30。季節の始めの看守の見回りでも見つかることがある(1度目は怪しまれて疑い+10、2度目で焼かれる${S.shipWarned?'。<b>もう1度怪しまれている</b>':''})。秋の船が去ってから春の船が来るまでに造って出るのが安全。`:''}</div>${sb.built?`<div class="row"><button id="sailBtn" class="on" ${have<need?'disabled':''}>船を出す</button></div>`:''}</div>`}}
     head+=`<div class="card"><h4><span>島の勢力</span><small>金貨 ${S.gold||0}</small></h4><div class="kv"><span class="muted">本国(総督府)</span><span>${ruled()?`恩赦 ${Math.round(S.pardon)} ・ 疑い ${Math.round(S.susp)}`:'敵対(もう従わない)'}</span>${Object.keys(FR_N).map(f=>`<span class="muted">${FR_N[f]}</span><span>${S.fr[f]}(${frLabel(S.fr[f])})</span>`).join('')}</div>
@@ -2380,6 +2496,7 @@ function renderSheet(){
     body.innerHTML=head+`<table class="t"><tr><th>資源</th><th>見える</th><th>隠し</th><th>点</th>${!ruled()?'':'<th>納める</th>'}<th>隠す</th></tr>`+Object.keys(ITEMS).map(t=>{const tr=TRIB.includes(t);return`<tr><td>${ITEMS[t].n}${ITEMS[t].ban?' <small class="muted">禁制</small>':''}</td><td>${c.vis[t]}</td><td>${c.hid[t]}</td><td>${ITEMS[t].p||'—'}</td>${!ruled()?'':`<td>${tr?`<input type="checkbox" id="pay_${t}" data-pay="${t}" ${S.pay[t]||t===S.trib.des?'checked':''} ${t===S.trib.des?'disabled':''} aria-label="${ITEMS[t].n}を納める">`:''}</td>`}<td><input type="checkbox" id="hide_${t}" data-hide="${t}" ${S.hide[t]?'checked':''} aria-label="${ITEMS[t].n}を隠す"></td></tr>`}).join('')+`</table>
       <p class="muted" style="font-size:12px;margin:0">「隠す」に印を付けた資源は、森の隠し場所へ運ばれる。隠し場所は季節ごとに5%(疑い50以上で10%)の確率で見つかり、没収と疑い+20になる。看守がいない間は見つからない。</p>`;
     {const kd=$('keepDesS');if(kd)kd.onchange=()=>{S.keepDes=kd.checked;renderSheet()}}
+    {const nh=$('nightHideS');if(nh)nh.onchange=()=>{S.nightHide=nh.checked;renderSheet()}}
     body.querySelectorAll('[data-mk]').forEach(b=>b.onchange=()=>{S.make[b.dataset.mk]=b.checked;renderSheet()});
     {const sb=$('sailBtn');if(sb)sb.onclick=()=>{closeSheet();sailAway()}}
     body.querySelectorAll('[data-pay]').forEach(b=>b.onchange=()=>{S.pay[b.dataset.pay]=b.checked;renderSheet()});
@@ -2469,6 +2586,8 @@ function hud(){
   else if(S.route==='indep'||S.earlyIndep)ship=`<b>独立</b> ・ 懲罰艦隊は${fleetWhen()}`;
   else{const toS=(YD+1-dy)%YD||YD,toA=(13-dy+YD)%YD||YD;ship=toA<toS?`秋の船まで <b>${toA}日</b>`:`春の船まで <b>${toS}日</b>`;}
   const temp_=temp(),sep=compactQ.matches?'・':' ・ ';ship+=`${sep}${temp_}℃${sep}食料 ${c.vis.meal+c.vis.grain+c.vis.fish+c.vis.smoked+c.vis.meat}`;
+  // 夜は看守が眠っているか(隠し事の好機)を出す
+  if(ruled()&&isNight()&&guardLive().length)ship+=`${sep}${guardEyes().length?'<span style="color:#f1b49b">夜番が起きている</span>':'<span style="color:#bcc8ff">看守は就寝中</span>'}`;
   // 襲撃中は頭に短い札だけ付ける(後ろの気温・食料を切らさない。戦い方は「徴集」のボタンが赤くなって示す)
   if(S.raidActive)ship=`<b style="color:#f1b49b">襲撃中</b>${sep}`+ship;
   $('shipText').innerHTML=ship;
@@ -2539,7 +2658,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&S){save();
 // 起動
 buildToolbar();resize();setSpeed(1);showTitle();requestAnimationFrame(frame);
 // テスト用の窓口
-window.__game={get S(){return S},onTool:k=>onTool(k),input:()=>({cam:[+cam.x.toFixed(2),+cam.y.toFixed(2),+cam.z.toFixed(1)],rect:dragRect&&dragRect.slice(),held:heldRect&&heldRect.slice(),g:gest&&gest.m,tool,bt:buildType,ghost:ghost&&ghostTile(),pend:pend&&pend.slice(),plans:plans.length,undo:undoStack.length}),rooms:()=>rooms.slice(1),tapTile:(x,y)=>{selected=null;selTile=idx(x,y);showInfo();return $("info").innerText},sendExpedition:n=>sendExpedition(n),sim:(sec)=>{for(let k=0;k<sec/STEP;k++)sim(STEP)},newGame:(c)=>{newGame(c||'debt');$('title').hidden=true;fishCache=null},closeModal,applyRect:(t,r)=>{const pt=tool;tool=t;applyRect(r,false);tool=pt},placeBld,modal:()=>modalOpen,settle,chooseRoute,stockCount,fireEvent:k=>fireEvent(k),inspect,capturePrisoners,prisonersDaily,prisonerAct,sailAway,spawnRaid,weaponOf,putItem,idx,yOfFb,GOV,addBld,onNewDay,seasonSave,loadKey,SEASON_KEYS,renderSheet,openSheet,makeIll,illOf,stockAll,refillGuards,endGame,render};
+window.__game={get S(){return S},onTool:k=>onTool(k),input:()=>({cam:[+cam.x.toFixed(2),+cam.y.toFixed(2),+cam.z.toFixed(1)],rect:dragRect&&dragRect.slice(),held:heldRect&&heldRect.slice(),g:gest&&gest.m,tool,bt:buildType,ghost:ghost&&ghostTile(),pend:pend&&pend.slice(),plans:plans.length,undo:undoStack.length}),rooms:()=>rooms.slice(1),tapTile:(x,y)=>{selected=null;selTile=idx(x,y);showInfo();return $("info").innerText},sendExpedition:n=>sendExpedition(n),sim:(sec)=>{for(let k=0;k<sec/STEP;k++)sim(STEP)},newGame:(c)=>{newGame(c||'debt');$('title').hidden=true;fishCache=null},closeModal,applyRect:(t,r)=>{const pt=tool;tool=t;applyRect(r,false);tool=pt},placeBld,modal:()=>modalOpen,settle,chooseRoute,stockCount,fireEvent:k=>fireEvent(k),inspect,capturePrisoners,prisonersDaily,prisonerAct,sailAway,spawnRaid,weaponOf,putItem,idx,yOfFb,GOV,addBld,onNewDay,seasonSave,loadKey,SEASON_KEYS,renderSheet,openSheet,makeIll,illOf,stockAll,refillGuards,endGame,render,guardEyes,nightWatcher,guardHouseText,isNight:()=>isNight()};
 })();
 </script>
 </body></html>
