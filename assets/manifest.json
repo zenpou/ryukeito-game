@@ -123,6 +123,13 @@
     "label": "実り",
     "size": 64,
     "transparent": true
+   },
+   {
+    "id": "deer",
+    "path": "assets/img/terrain/deer.png",
+    "label": "鹿",
+    "size": 64,
+    "transparent": true
    }
   ],
   "buildings": [
@@ -223,6 +230,44 @@
     "label": "鉢植え",
     "size": 64,
     "transparent": true
+   },
+   {
+    "id": "dice",
+    "path": "assets/img/buildings/dice.png",
+    "label": "賽子台",
+    "size": 64,
+    "transparent": true
+   },
+   {
+    "id": "bench",
+    "path": "assets/img/buildings/bench.png",
+    "label": "工作台",
+    "size": 64,
+    "transparent": true
+   },
+   {
+    "id": "brew",
+    "path": "assets/img/buildings/brew.png",
+    "label": "醸造樽",
+    "size": 64,
+    "transparent": true
+   },
+   {
+    "id": "cell",
+    "path": "assets/img/buildings/cell.png",
+    "label": "牢",
+    "size": 64,
+    "transparent": true
+   },
+   {
+    "id": "ship",
+    "path": "assets/img/buildings/ship.png",
+    "label": "船台の帆船",
+    "size": [
+     192,
+     128
+    ],
+    "transparent": true
    }
   ],
   "items": [
@@ -279,6 +324,48 @@
     "id": "iron",
     "path": "assets/img/items/iron.png",
     "label": "鉄",
+    "size": 64,
+    "transparent": true
+   },
+   {
+    "id": "meat",
+    "path": "assets/img/items/meat.png",
+    "label": "肉",
+    "size": 64,
+    "transparent": true
+   },
+   {
+    "id": "ale",
+    "path": "assets/img/items/ale.png",
+    "label": "酒",
+    "size": 64,
+    "transparent": true
+   },
+   {
+    "id": "bow",
+    "path": "assets/img/items/bow.png",
+    "label": "弓",
+    "size": 64,
+    "transparent": true
+   },
+   {
+    "id": "musket",
+    "path": "assets/img/items/musket.png",
+    "label": "マスケット銃",
+    "size": 64,
+    "transparent": true
+   },
+   {
+    "id": "vest",
+    "path": "assets/img/items/vest.png",
+    "label": "木の胴当て",
+    "size": 64,
+    "transparent": true
+   },
+   {
+    "id": "plate",
+    "path": "assets/img/items/plate.png",
+    "label": "鉄の胸当て",
     "size": 64,
     "transparent": true
    }

@@ -4,7 +4,7 @@ const drawIslandGround = (() => {
   const textureNames = ['water', 'sand', 'grass', 'marsh', 'mountain_floor', 'stream', 'grass_winter'];
   const textures = textureNames.map(name => {
     const image = new Image();
-    image.src = '../assets/img/tiles/' + name + '.png';
+    image.src = 'assets/img/tiles/' + name + '.png';
     return image;
   });
   const textureSize = 24;
