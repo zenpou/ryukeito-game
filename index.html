@@ -1,4 +1,4 @@
-<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="ryukeito-build" content="b489971f"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>流刑島</title>
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="ryukeito-build" content="cfe913fe"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>流刑島</title>
 <meta name="claude:search" content="流刑島は、スマホ・タブレット・PCで遊べるコロニー経営シミュレーションゲーム。流刑地の島で囚人たちに伐採・建築・畑・狩りを指示し、秋の船に納めを渡しながら5年を生き延び、恩赦・独立・山賊・船での脱出のどれかの結末を目指す。ドット絵の見下ろし地図と、下に並ぶ道具のボタンで操作する。コロニーシム、開拓シミュレーション。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -39,7 +39,7 @@ button:disabled{opacity:.4}
 #dayclock i{position:absolute;inset:0 auto 0 0;background:var(--parch)}
 #dayclock b{position:absolute;inset:0 0 0 66.6%;background:#2b3550}
 .speed{display:flex;gap:3px}
-.speed button{padding:4px 8px;min-width:34px;font-variant-numeric:tabular-nums}
+.speed button{padding:4px 8px;min-width:34px;min-height:32px;font-variant-numeric:tabular-nums}
 @media(max-width:350px){
   #dayclock{min-width:20px}
   .speed button{padding-inline:5px}
@@ -68,14 +68,14 @@ button:disabled{opacity:.4}
 #topstack #toasts{position:static}
 /* 島の全体図: 右上。押すと開閉し、図をタップ・なぞるとその場所へ地図が飛ぶ */
 #miniWrap{position:absolute;right:8px;top:8px;z-index:3;display:flex;flex-direction:column;align-items:flex-end;gap:4px}
-#miniBtn{padding:4px 8px;font-size:12px;background:rgba(18,21,24,.9)}
-#sndBtn{padding:4px 8px;line-height:0;background:rgba(18,21,24,.9)}
+#miniBtn{min-height:32px;padding:4px 8px;font-size:12px;background:rgba(18,21,24,.9)}
+#sndBtn{min-height:32px;padding:4px 8px;line-height:0;background:rgba(18,21,24,.9)}
 #titleSnd{position:absolute;right:max(12px,env(safe-area-inset-right,0px));top:max(12px,env(safe-area-inset-top,0px));display:flex;align-items:center;gap:4px;background:#fff8e9;color:#37483e;border-color:#c4b79a;font-size:12px;padding:6px 10px}
 .sndRow{display:flex;flex-direction:column;gap:2px;font-size:13px;margin-top:6px}
 .sndRow span{display:flex;justify-content:space-between}
 .sndRow input{width:100%;height:32px;margin:0;accent-color:var(--parch)}
 #miniBtn.on{background:var(--parch);color:var(--ink);border-color:var(--parch)}
-#mini{display:block;height:min(42vh,256px);width:auto;aspect-ratio:1/2;image-rendering:pixelated;border:1px solid var(--line);border-radius:4px;background:#0b0d0f;touch-action:none;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.45)}
+#mini{display:block;height:min(36vh,216px);width:auto;aspect-ratio:2/3;image-rendering:pixelated;border:1px solid var(--line);border-radius:4px;background:#0b0d0f;touch-action:none;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.45)}
 @media (orientation:portrait),(max-width:559px){#topstack{right:84px}}
 /* 札そのものは指を通す(下の地図をなぞれる)。押せるのはボタンだけ */
 #goal{pointer-events:none;background:rgba(18,21,24,.94);border:1px solid var(--line);border-left:3px solid var(--rust);border-radius:6px;padding:7px 10px;font-size:13px;line-height:1.45}
@@ -83,8 +83,9 @@ button:disabled{opacity:.4}
 #goal .gh .ey{font-size:11px;letter-spacing:.12em;color:var(--rust)}
 #goal .gh b{flex:1;font-size:14px;color:var(--parch)}
 #goal button{pointer-events:auto}
-#goal .gh button{padding:2px 8px;font-size:12px;min-height:0}
-#goal .gfoot button{padding:4px 10px;font-size:12px}
+#goal .gh button{padding:2px 10px;font-size:12px;min-height:32px;white-space:nowrap}
+@media(max-width:350px){#goal .gh{flex-wrap:wrap}#goal .gh .ey{white-space:nowrap}#goal .gh b{min-width:5em}} /* 題を1字ずつ折らず、ボタンを次の段へ */
+#goal .gfoot button{padding:4px 14px;font-size:13px;min-height:36px}
 #goal .how{color:var(--muted);margin-top:3px}
 #goal .gbar{height:3px;background:rgba(255,255,255,.08);border-radius:2px;margin-top:5px;overflow:hidden}
 #goal .gbar i{display:block;height:100%;background:var(--rust)}
@@ -107,6 +108,7 @@ button:disabled{opacity:.4}
 #hint span{flex:1;min-width:0;line-height:1.35}
 #hint small{display:block;color:var(--muted);font-size:11px}
 #hint .ng{color:#f1b49b}
+#hintGo,#hintOk,#hintDone{min-height:40px;flex:none}
 #hintOk{background:var(--parch);color:var(--ink);border-color:var(--parch);font-weight:600}
 #hintOk:disabled{background:var(--panel2);color:var(--muted);border-color:var(--line)}
 .btabs{display:flex;gap:6px}
@@ -134,18 +136,18 @@ button:disabled{opacity:.4}
 .card h4{margin:0;font-size:15px;display:flex;justify-content:space-between;gap:8px}
 .card h4 small{color:var(--muted);font-weight:400}
 .muted{color:var(--muted)}
-.kv{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;font-size:12px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;font-size:13px}
 .kv .bar{align-self:center}
 .chips{display:flex;flex-wrap:wrap;gap:4px}
-.chip{font-size:11px;padding:2px 6px;border:1px solid var(--line);border-radius:10px;color:var(--muted)}
+.chip{font-size:12px;padding:2px 6px;border:1px solid var(--line);border-radius:10px;color:var(--muted)}
 .chip.hot{border-color:var(--parch);color:var(--parch)}
 select{font:inherit;color:var(--fg);background:var(--ink);border:1px solid var(--line);border-radius:6px;padding:4px 6px}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .bopt{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:8px 10px}
-.bopt small{color:var(--muted);font-size:11px}
+.bopt small{color:var(--muted);font-size:12px}
 .sec{font-size:12px;color:var(--parch);letter-spacing:.08em;margin-top:4px}
-table.t{width:100%;border-collapse:collapse;font-size:12px;font-variant-numeric:tabular-nums}
-table.t td,table.t th{padding:4px 4px;border-bottom:1px solid var(--line);text-align:left}
+table.t{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+table.t td,table.t th{padding:2px 4px;border-bottom:1px solid var(--line);text-align:left}
 table.t th{color:var(--muted);font-weight:400}
 #modal{position:absolute;inset:0;background:rgba(6,8,10,.72);display:flex;align-items:center;justify-content:center;padding:16px;z-index:10}
 /* 中身は上で流し、答えのボタンは下に残す(中身が長くてもボタンが隠れない) */
@@ -157,11 +159,34 @@ table.t th{color:var(--muted);font-weight:400}
 #modalBox .eyebrow{font-size:11px;letter-spacing:.14em;color:var(--parch)}
 #modalBox p{margin:0}
 #titleScene,.sceneArt,.toastArt,.hudIcon,.toolIcon{image-rendering:pixelated}
-#modalBox .sceneArt{display:block;width:100%;max-height:36vh;object-fit:cover;object-position:center;border:1px solid var(--line);border-radius:6px;box-shadow:0 5px 18px rgba(0,0,0,.26);background:#20252a}
+#modalBox .sceneArt{display:block;width:100%;max-height:22vh;flex:none;object-fit:cover;object-position:center;border:1px solid var(--line);border-radius:6px;box-shadow:0 5px 18px rgba(0,0,0,.26);background:#20252a}
 #modalBtns{flex:0 0 auto;display:flex;flex-direction:column;gap:6px;max-height:46vh;overflow-y:auto}
 #modalBtns button{padding:10px 12px;text-align:left}
 #modalBtns button small{display:block;color:var(--muted);font-size:11px}
 #modalBtns button.on small{color:#3a3128}
+/* 納めた割合と結果の表。今の見込みの行を明るくする */
+.tiers{display:flex;flex-direction:column;gap:2px;font-size:13px;line-height:1.4}
+.tiers>div{display:grid;grid-template-columns:62px 82px 1fr;gap:6px;padding:3px 6px;color:var(--muted);border-left:3px solid transparent;border-radius:3px}
+.tiers b{font-weight:400}
+.tiers .cur{color:var(--fg);background:rgba(255,255,255,.06);border-left-color:var(--rust)}
+.tiers .cur b{font-weight:700}
+.tiers .cur.good{border-left-color:var(--pardon)}
+.tiers .cur.warn{border-left-color:var(--susp)}
+.payMore{display:flex;align-items:center;gap:8px;padding:7px 9px;border:1px solid var(--parch);border-radius:6px;font-size:13px;line-height:1.45}
+.payMore span{flex:1}
+.payMore button{flex:none;min-height:36px;background:var(--parch);color:var(--ink);border-color:var(--parch)}
+table.t small{font-size:12px}
+details summary{cursor:pointer;font-size:13px;color:var(--parch);padding:6px 0}
+details>div{font-size:13px;line-height:1.55}
+#sheetBody button,#sheetBody select,#sheetClose{min-height:36px}
+#sheetBody input[type=checkbox],#modalBox input[type=checkbox]{width:20px;height:20px;margin:0;flex:none}
+.ck{display:inline-flex;align-items:center;min-width:44px;min-height:34px;cursor:pointer}
+/* 襲撃中の帯 */
+#raidBar{pointer-events:auto;display:flex;flex-wrap:wrap;align-items:center;gap:6px;background:rgba(40,18,14,.95);border:1px solid var(--rust);border-radius:6px;padding:7px 10px;font-size:13px}
+#raidBar span{flex:1 1 100%}
+#raidBar b{color:#f1b49b}
+#raidBar button{flex:1;min-height:40px}
+@media (max-width:599px),(max-height:500px){#topstack.raid #goal{display:none}}
 [hidden]{display:none!important}
 #title{
   position:absolute;inset:0;z-index:20;box-sizing:border-box;
@@ -281,7 +306,10 @@ table.t th{color:var(--muted);font-weight:400}
   #modal{padding:8px}
   #modalBox{max-width:560px;max-height:100%;padding:12px 16px;gap:8px}
   #modalBox .sceneArt{max-height:24vh}
-  #modalBtns{max-height:52vh}
+  #modalBtns{max-height:58vh}
+  #modalBtns.two{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+  #modalBtns.two button{padding:5px 9px;line-height:1.35}
+  #modalBtns.two button:last-child{grid-column:1 / -1}
   #title{padding-block:14px}
 }
 /* ===== 端末の余白 =====
@@ -325,10 +353,10 @@ table.t th{color:var(--muted);font-weight:400}
   </div>
   <div id="stage">
     <canvas id="cv"></canvas>
-    <div id="topstack"><div id="goal" hidden></div><div id="toasts"></div></div>
-    <div id="dock"><div id="planBar" hidden><button id="undoBtn" aria-label="元に戻す"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/></svg><b id="undoLabel">戻す</b></button><span id="planText"></span><button id="planClear" aria-label="予定を全部やめる">✕</button><button id="planGo">着工</button></div><div id="hint" hidden><span id="hintText"></span><button id="hintOk" hidden>ここに置く</button><button id="hintDone">完了</button></div></div>
+    <div id="topstack"><div id="raidBar" hidden><span id="raidText"></span><button id="raidDraft" class="danger">全員を徴集</button><button id="raidSee">敵を見る</button></div><div id="goal" hidden></div><div id="toasts"></div></div>
+    <div id="dock"><div id="planBar" hidden><button id="undoBtn" aria-label="元に戻す"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/></svg><b id="undoLabel">戻す</b></button><span id="planText"></span><button id="planClear" aria-label="予定を全部やめる">✕</button><button id="planGo">着工</button></div><div id="hint" hidden><span id="hintText"></span><button id="hintGo" hidden>森へ</button><button id="hintOk" hidden>ここに置く</button><button id="hintDone">完了</button></div></div>
     <div id="info" hidden></div>
-    <div id="miniWrap"><button id="miniBtn" aria-expanded="false">全体図</button><canvas id="mini" width="128" height="256" hidden aria-label="島の全体図。タップした場所へ地図が動く"></canvas><button id="sndBtn" data-snd="map"></button></div>
+    <div id="miniWrap"><button id="miniBtn" aria-expanded="false">全体図</button><canvas id="mini" width="128" height="192" hidden aria-label="島の全体図。タップした場所へ地図が動く"></canvas><button id="sndBtn" data-snd="map"></button></div>
   </div>
   <div id="toolsWrap"><nav id="tools" aria-label="道具"></nav></div>
   <div id="sheet" hidden>
@@ -354,7 +382,10 @@ table.t th{color:var(--muted);font-weight:400}
 (()=>{
 'use strict';
 // ===== 定数 =====
-const W=64,H=128,N=W*H,DAY=90,DAYLIGHT=60,SD=5,YD=20;
+// 地図の縦の長さと区域の境目(南端から数えた行)。新しい回は96行。2026-12-22より前の保存は128行のまま続ける
+const MAPS={96:{ct:48,ft:72},128:{ct:60,ft:100}},NEW_H=96;
+let H=NEW_H,N=64*H,CT=MAPS[H].ct,FT=MAPS[H].ft; // CT=草地(植民地)の上端、FT=森の上端。その上が岩山
+const W=64,DAY=90,DAYLIGHT=60,SD=5,YD=20;
 const SEASONS=['春','夏','秋','冬'];
 const TEMP=[12,22,10,-8];
 const T_WATER=0,T_SAND=1,T_GRASS=2,T_MARSH=3,T_MFLOOR=4,T_STREAM=5;
@@ -495,6 +526,14 @@ const ILL={
 };
 // ===== 乱数とノイズ =====
 function mulberry(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+// 地図の大きさを切り替え、マスごとの作業用の配列を作り直す
+function setMap(h){
+  if(!MAPS[h])throw new Error('map size');
+  H=h;N=W*H;CT=MAPS[h].ct;FT=MAPS[h].ft;
+  bldAt=new Array(N).fill(null);shade=new Float32Array(N);gS=new Float32Array(N);came=new Int32Array(N);stamp=new Uint32Array(N);closed=new Uint32Array(N);gen=1;
+  roomOf=new Int32Array(N);rooms=[null];fishCache=null;
+  miniBase.width=W;miniBase.height=H;mini.width=W*2;mini.height=H*2;mini.style.aspectRatio=W+'/'+H;
+}
 function makeNoise(r,sc){const gw=Math.ceil(W/sc)+2,gh=Math.ceil(H/sc)+2,g=new Float32Array(gw*gh);for(let i=0;i<g.length;i++)g[i]=r();const s=t=>t*t*(3-2*t);return(x,y)=>{const fx=x/sc,fy=y/sc,x0=Math.floor(fx),y0=Math.floor(fy),u=s(fx-x0),v=s(fy-y0);const a=g[y0*gw+x0],b=g[y0*gw+x0+1],c=g[(y0+1)*gw+x0],d=g[(y0+1)*gw+x0+1];return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v}}
 const rnd=Math.random, pick=a=>a[Math.floor(rnd()*a.length)], clamp=(v,a,b)=>v<a?a:v>b?b:v;
 const idx=(x,y)=>y*W+x, ix=i=>i%W, iy=i=>(i/W)|0, fbOf=y=>H-1-y, yOfFb=fb=>H-1-fb;
@@ -516,27 +555,28 @@ function genMap(seed){
     
     if(fb<=3||(fb<=5&&nb>0.62)){terr[i]=T_WATER;continue}
     if(fb<=15){terr[i]=T_SAND;if(nb>0.84&&fb>7)feat[i]=F_ROCK;continue}
-    if(fb<=100){
+    if(fb<=FT){
       terr[i]=n3(x,y)>0.72?T_MARSH:T_GRASS;
       if(x===sx(fb)){terr[i]=T_STREAM;continue}
-      if(fb<=60){ if((nv>0.64&&r()<0.4)||r()<0.025)feat[i]=F_TREE; }
+      if(fb<=CT){ if((nv>0.64&&r()<0.4)||r()<0.025)feat[i]=F_TREE; }
       else { if(nv>0.4?r()<0.6:r()<0.2)feat[i]=F_TREE; }
       continue;
     }
     terr[i]=T_MFLOOR; const rv=nv*0.6+nb*0.4; if(rv>0.44)feat[i]=(nb>0.76||r()<0.07)?F_ORE:F_ROCK;
   }
   // 植民地の上端の小さな石切り場
-  for(const [cx,cfb] of [[46,55],[24,57]])for(let dy=-3;dy<=3;dy++)for(let dx=-3;dx<=3;dx++){if(dx*dx+dy*dy>10)continue;const i=idx(cx+dx,yOfFb(cfb+dy));feat[i]=dx*dx+dy*dy<=1?F_ORE:F_ROCK;if(terr[i]===T_STREAM)terr[i]=T_GRASS}
+  for(const [cx,cfb] of [[46,CT-5],[24,CT-3]])for(let dy=-3;dy<=3;dy++)for(let dx=-3;dx<=3;dx++){if(dx*dx+dy*dy>10)continue;const i=idx(cx+dx,yOfFb(cfb+dy));feat[i]=dx*dx+dy*dy<=1?F_ORE:F_ROCK;if(terr[i]===T_STREAM)terr[i]=T_GRASS}
   // 岩山を抜ける道
-  for(const px of [9,30,52]){let x=px;for(let fb=100;fb<H;fb++){x=clamp(x+(r()<0.33?-1:r()<0.5?1:0),3,W-4);for(let dx=-1;dx<=1;dx++){feat[idx(x+dx,yOfFb(fb))]=F_NONE}}}
+  for(const px of [9,30,52]){let x=px;for(let fb=FT;fb<H;fb++){x=clamp(x+(r()<0.33?-1:r()<0.5?1:0),3,W-4);for(let dx=-1;dx<=1;dx++){feat[idx(x+dx,yOfFb(fb))]=F_NONE}}}
   // 開始地点を空ける
   for(let y=yOfFb(32);y<=yOfFb(16);y++)for(let x=22;x<=42;x++){const i=idx(x,y);feat[i]=F_NONE;if(terr[i]===T_STREAM||terr[i]===T_MARSH)terr[i]=T_GRASS}
   // 岩山の廃墟の周り
-  for(let fb=104;fb<=112;fb++)for(let x=24;x<=34;x++){const i=idx(x,yOfFb(fb));feat[i]=F_NONE;terr[i]=T_MFLOOR}
+  for(let fb=FT+4;fb<=FT+12;fb++)for(let x=24;x<=34;x++){const i=idx(x,yOfFb(fb));feat[i]=F_NONE;terr[i]=T_MFLOOR}
   return {terr,feat};
 }
 
 function newGame(crime){
+  setMap(NEW_H);
   plans=[];undoStack=[];unreachable={};fishCache=null;selected=null;selTile=null;roomCount=-1;doorlessCount=-1;goalKey='';goalId='';goalScrolled=false;goalMin=compactQ.matches;armT=-1;wornT=-1;clearSeasonSaves();
   const seed=(Math.random()*1e9)|0;
   const {terr,feat}=genMap(seed);
@@ -558,8 +598,8 @@ function newGame(crime){
   putItem(idx(31,yOfFb(24)),'stone',20);putItem(idx(32,yOfFb(24)),'meal',14);
   addBld('fire',32,yOfFb(27),true);
   // 廃墟(山賊の道で使う)
-  for(let fb=106;fb<=110;fb++)for(let x=26;x<=32;x++){if(fb===106||fb===110||x===26||x===32){if(fb===106&&x===29)continue;addBld('swall',x,yOfFb(fb),true)}}
-  addBld('door',29,yOfFb(106),true); // 入口の木の扉。閉じた廃墟は屋根つきの部屋になる
+  for(let fb=FT+6;fb<=FT+10;fb++)for(let x=26;x<=32;x++){if(fb===FT+6||fb===FT+10||x===26||x===32){if(fb===FT+6&&x===29)continue;addBld('swall',x,yOfFb(fb),true)}}
+  addBld('door',29,yOfFb(FT+6),true); // 入口の木の扉。閉じた廃墟は屋根つきの部屋になる
   // 入植者
   const n=crime==='family'?5:6, used=new Set();
   for(let k=0;k<n;k++)S.cols.push(mkCol(31+(k%3),yOfFb(26+((k/3)|0)),used,crime));
@@ -704,7 +744,18 @@ function addMem(c,key,txt,v,dur){c.mem=c.mem.filter(m=>m.k!==key);c.mem.push({k:
 function allMem(key,txt,v,dur){for(const c of S.cols)if(!c.away)addMem(c,key,txt,v,dur)}
 
 // ===== 入植者 =====
-function spd(c,s){let f=0.5+0.1*c.sk[s];if(c.trait==='勤勉')f*=1.15;if(c.trait==='怠惰')f*=0.85;if(c.bad==='怠けがち')f*=0.9;if(c.hp<c.maxhp*0.5)f*=0.7;const il=illOf(c);if(il)f*=il.w;return f}
+// 季節の方針: 季節のまとめで1つ選び、その季節の間だけ効く(数値は仮)
+const POLICY={
+  food:{n:'食料を優先',w:{farm:1.3,cook:1.3,fish:1.3,chop:.8,mine:.8,build:.8},d:'農業・料理・狩りと漁が3割速い。伐採・採掘・建築は2割遅い'},
+  work:{n:'資材と建築を優先',w:{chop:1.3,mine:1.3,build:1.3,farm:.8,cook:.8,fish:.8},d:'伐採・採掘・建築が3割速い。農業・料理・狩りと漁は2割遅い'},
+  guard:{n:'守りを固める',all:.9,trap:.75,d:'周りに罠を仕掛ける。この季節に襲ってくる敵は体力が4分の1減って着く(懲罰隊と艦隊には効かない)。仕事は全部1割遅い'},
+  rest:{n:'体を休める',all:.85,mood:6,hope:5,d:'全員の気分+6、希望+5。仕事は全部1割5分遅い'},
+  none:{n:'いつも通り',d:'何も変えない'}};
+function policy(){return POLICY[S.policy]||POLICY.none}
+function setPolicy(k){S.policy=k;const p=POLICY[k];if(p.mood)allMem('policy','ゆとりのある季節',p.mood,DAY*SD);if(p.hope)hopeAll(p.hope);
+  if(k!=='none')toast(`この季節の方針: ${p.n}`,'good');closeModal();save()}
+function policyBtns(){return Object.entries(POLICY).map(([k,p])=>({label:p.n+(S.lastPolicy===k&&k!=='none'?'(前の季節と同じ)':''),sub:p.d,fn:()=>setPolicy(k)}))}
+function spd(c,s){let f=0.5+0.1*c.sk[s];{const p=policy();f*=(p.w&&p.w[s]||1)*(p.all||1)}if(c.trait==='勤勉')f*=1.15;if(c.trait==='怠惰')f*=0.85;if(c.bad==='怠けがち')f*=0.9;if(c.hp<c.maxhp*0.5)f*=0.7;const il=illOf(c);if(il)f*=il.w;return f}
 function illOf(c){return c.ill&&c.ill.until>S.t?ILL[c.ill.k]:null}
 function makeIll(c,k,days){const d=DAY*days*(S.research.done.includes('medic')?0.5:1);c.ill={k,until:S.t+d,tended:false,at:S.t}}
 function gainXp(c,s,dt){const m=[0.5,1.5,2][c.pas[s]]||1;c.xp[s]=(c.xp[s]||0)+dt/DAY*m;const need=2+c.sk[s]/2;if(c.xp[s]>=need&&c.sk[s]<10){c.xp[s]-=need;c.sk[s]++;if(c.sk[s]%3===0)toast(`${c.name}の${SKN[s]}が${c.sk[s]}になった`,'good')}}
@@ -746,7 +797,7 @@ function calcRooms(){
   if(doorlessCount>=0&&doorless>doorlessCount)toast('扉のない囲みがある。壁の1マスに扉を置かないと、中へ出入りできない','bad');doorlessCount=doorless;
 }
 // 植民地(森より手前)にある、扉つきの部屋
-function colonyRooms(){return rooms.slice(1).filter(r=>r.hasDoor&&!r.guard&&fbOf(iy(r.i0))<=100)}
+function colonyRooms(){return rooms.slice(1).filter(r=>r.hasDoor&&!r.guard&&fbOf(iy(r.i0))<=FT)}
 // 部屋の格付け: 家具の豪華さ+石の壁+広さ(寝台1つあたり、上限12)-散らかり
 const ROOM_LV=[[0,'みすぼらしい',-3],[6,'ふつう',0],[15,'居心地がいい',3],[25,'立派',5],[40,'見事',8]];
 function rateRoom(r){r.space=Math.min(12,Math.round(r.size/Math.max(1,r.beds)));r.wallPts=Math.round(r.stoneW*0.5);r.score=r.furn+r.wallPts+r.space-3*r.clutter;let lv=ROOM_LV[0];for(const l of ROOM_LV)if(r.score>=l[0])lv=l;r.lv=lv[1];r.mood=lv[2]}
@@ -756,7 +807,7 @@ function roomFloorFor(c){if(rooms.length<2)return null;const taken=new Set();for
   // 遠すぎる部屋(植民地から見た岩山の廃墟など)へは寝に行かない
   let best=null,bd=40;for(let i=0;i<N;i++){if(!roomOf[i]||taken.has(i)||bldAt[i]||!passable(i)||rooms[roomOf[i]].guard)continue;const d=Math.abs(ix(i)+.5-c.x)+Math.abs(iy(i)+.5-c.y);if(d<bd){bd=d;best=i}}return best}
 function warmAt(x,y){
-  if(S.route==='bandit'&&S.research.done.includes('cave')&&fbOf(Math.floor(y))>=101)return true;
+  if(S.route==='bandit'&&S.research.done.includes('cave')&&fbOf(Math.floor(y))>FT)return true;
   const r=roomAt(x,y);if(r)return r.fire;
   const winter=seasonOf(S.day)===3; // 冬は屋外の焚き火では肌寒さまでしか防げない
   for(const b of S.blds)if(b.type==='fire'&&b.built&&b.lit!==false&&Math.abs(b.x+.5-x)<=5&&Math.abs(b.y+.5-y)<=5)return winter?'chilly':true;return false}
@@ -1020,7 +1071,8 @@ function doJob(c,dt,ndt){
     const s=j.k==='chop'?'chop':'mine';const base=j.k==='chop'?8:(S.feat[j.i]===F_ORE?12:10);
     j.t+=dt*spd(c,s);gainXp(c,s,dt);
     if(j.t>=base){SND.at(j.k==='chop'?'fell':'crumble',ix(j.i),iy(j.i));const ore=S.feat[j.i]===F_ORE;if(j.k==='chop')S.stumps[j.i]=1;S.feat[j.i]=F_NONE;S.desig[j.i]=0;delete S.desigList[j.i];
-      if(j.k==='chop'){dropNear(j.i,'wood',3);if(fbOf(iy(j.i))>60){S.felled++;if(S.felled%10===0){S.fr.native=Math.max(-100,S.fr.native-1)}}}
+      if(!Object.keys(S.desigList).some(i=>S.desig[i]===want))toast(j.k==='chop'?'指定した木を切り終えた。続けるなら「伐採」で次の木を選ぶ':'指定した岩を掘り終えた。続けるなら「採掘」で次の岩を選ぶ','');
+      if(j.k==='chop'){dropNear(j.i,'wood',3);if(fbOf(iy(j.i))>CT){S.felled++;if(S.felled%10===0){S.fr.native=Math.max(-100,S.fr.native-1)}}}
       else dropNear(j.i,ore?'ore':'stone',3);
       c.job=null;S.goals.chop=1}
     break}
@@ -1071,7 +1123,7 @@ function doJob(c,dt,ndt){
       if(j.t>=(bow?5:9)){const ok=rnd()<(bow?0.6:0.35)+0.04*c.sk.fish;
         if(bow){SND.at('bow',c.x,c.y);fx.push({x1:c.x,y1:c.y,x2:a.x,y2:a.y,t:.18})}
         if(ok){S.animals=S.animals.filter(o=>o!==a);dropNear(idx(Math.floor(a.x),Math.floor(a.y)),'meat',6);S.goals.hunt=1}
-        else{const [nx,ny]=nearestPassable(clamp(Math.floor(a.x)+Math.floor(rnd()*17)-8,1,W-2),clamp(Math.floor(a.y)+Math.floor(rnd()*13)-6,yOfFb(99),yOfFb(62)));a.x=nx+.5;a.y=ny+.5;a.path=null}
+        else{const [nx,ny]=nearestPassable(clamp(Math.floor(a.x)+Math.floor(rnd()*17)-8,1,W-2),clamp(Math.floor(a.y)+Math.floor(rnd()*13)-6,yOfFb(FT-1),yOfFb(CT+2)));a.x=nx+.5;a.y=ny+.5;a.path=null}
         c.job=null}
       break}
     j.rp-=dt;if(!c.path||c.pi>=c.path.length||j.rp<=0){j.rp=2;if(!setPath(c,Math.floor(a.x),Math.floor(a.y),true)){unreachable[c.id+':hu'+a.id]=S.t+20;c.job=null;break}}
@@ -1169,7 +1221,7 @@ function spawnRaid(kind,pts,label){
   const fromTop=kind==='bandit'||kind==='native';
   const cx=kind==='native'?(rnd()<0.5?3:W-4):[9,30,52][Math.floor(rnd()*3)];
   units.slice(0,30).forEach((u,k)=>{
-    let x,y;if(fromTop){x=clamp(cx+(k%5)-2,1,W-2);y=kind==='native'?yOfFb(70+Math.floor(rnd()*20)):1+Math.floor(k/5)}else{x=clamp(20+Math.floor(rnd()*24),1,W-2);y=yOfFb(6+Math.floor(rnd()*3))}
+    let x,y;if(fromTop){x=clamp(cx+(k%5)-2,1,W-2);y=kind==='native'?yOfFb(CT+Math.floor((FT-CT)*(0.25+rnd()*0.5))):1+Math.floor(k/5)}else{x=clamp(20+Math.floor(rnd()*24),1,W-2);y=yOfFb(6+Math.floor(rnd()*3))}
     const [px,py]=nearestPassable(x,y);
     S.enemies.push({id:S.nextId++,u,x:px+.5,y:py+.5,hp:UNITS[u].hp,maxhp:UNITS[u].hp,cd:1+rnd(),path:null,pi:0,repath:0,flee:false,kind,loot:null,downed:false,dead:false,cruel:(kind==='bandit'||kind==='pirate')&&rnd()<0.2});
   });
@@ -1279,7 +1331,7 @@ function guardFoodStack(g){const ks=Object.keys(S.items).map(Number).filter(k=>I
   const pref=['meal','smoked','fish','meat','grain'];for(const t of pref){const l=ks.filter(k=>S.items[k].t===t);if(l.length){let best=l[0],bd=1e9;for(const k of l){const d=Math.abs(ix(k)-g.x)+Math.abs(iy(k)-g.y);if(d<bd){bd=d;best=k}}return best}}return ks[0]}
 function guardPatrolPoint(g){
   if(rnd()<0.4)return nearestPassable(g.post.x+Math.floor(rnd()*9)-6,g.post.y+Math.floor(rnd()*7)-3);
-  const pts=[];for(const b of S.blds)if(b.built&&!b.guard&&b.type!=='wall'&&b.type!=='swall'&&fbOf(b.y)<=60&&Math.hypot(b.x-g.post.x,b.y-g.post.y)<32)pts.push([b.x,b.y]);
+  const pts=[];for(const b of S.blds)if(b.built&&!b.guard&&b.type!=='wall'&&b.type!=='swall'&&fbOf(b.y)<=CT&&Math.hypot(b.x-g.post.x,b.y-g.post.y)<32)pts.push([b.x,b.y]);
   for(let k=0;k<4;k++){const i=Math.floor(rnd()*N);if(S.zone[i]===Z_STOCK)pts.push([ix(i),iy(i)])}
   for(const k in S.items)if(S.zone[k]===Z_STOCK&&rnd()<0.2)pts.push([ix(+k),iy(+k)]);
   if(!pts.length)return nearestPassable(g.post.x,g.post.y+2);const p=pick(pts);return nearestPassable(p[0]+Math.floor(rnd()*3)-1,p[1]+Math.floor(rnd()*3)-1);
@@ -1403,11 +1455,11 @@ function sailAway(){
 }
 // ===== 獣 =====
 function spawnAnimals(sea,max=9){S.animals=S.animals||[];const cap=[5,6,5,2][sea];if(S.animals.length>cap)S.animals.length=cap;const want=Math.min([5,6,5,2][sea],S.animals.length+max);let guard=0;
-  while(S.animals.length<want&&guard++<40){const [x,y]=nearestPassable(2+Math.floor(rnd()*(W-4)),yOfFb(64+Math.floor(rnd()*34)));if(fbOf(y)<61||fbOf(y)>100)continue;S.animals.push({id:S.nextId++,x:x+.5,y:y+.5,w:rnd()*5})}}
+  while(S.animals.length<want&&guard++<40){const [x,y]=nearestPassable(2+Math.floor(rnd()*(W-4)),yOfFb(CT+4+Math.floor(rnd()*(FT-CT-6))));if(fbOf(y)<=CT||fbOf(y)>FT)continue;S.animals.push({id:S.nextId++,x:x+.5,y:y+.5,w:rnd()*5})}}
 function updateAnimal(a,dt){
   if(a.path&&a.pi<a.path.length){stepMove(a,dt*0.35);return}
   a.w=(a.w||0)-dt;if(a.w>0)return;a.w=3+rnd()*6;
-  const [x,y]=nearestPassable(clamp(Math.floor(a.x)+Math.floor(rnd()*9)-4,1,W-2),clamp(Math.floor(a.y)+Math.floor(rnd()*9)-4,yOfFb(99),yOfFb(62)));
+  const [x,y]=nearestPassable(clamp(Math.floor(a.x)+Math.floor(rnd()*9)-4,1,W-2),clamp(Math.floor(a.y)+Math.floor(rnd()*9)-4,yOfFb(FT-1),yOfFb(CT+2)));
   a.path=findPath(Math.floor(a.x),Math.floor(a.y),x,y,false,300);a.pi=0;
 }
 
@@ -1432,7 +1484,7 @@ function onNewDay(){
   if(ds===0&&d>0)seasonSave();
 }
 // 答えるまで進めない画面(取り立て・懲罰・道の選択)は、保存から再開したときに出し直す
-function resumePending(){const p=S.pendModal;if(!p&&!S.pendEvent){const i=S.pendInfo;if(i)showModal({eyebrow:i.eyebrow,title:i.title,scene:i.scene,body:i.body,persist:true,buttons:[{label:i.btn,primary:true}]});return}if(p==='autumn')autumnShip(yearOf(S.day));else if(p==='punish')punishment();else if(p==='route')routeChoice([]);else if(S.pendEvent){const k=S.pendEvent;fireEvent(k);if(!modalOpen)S.pendEvent=null}}
+function resumePending(){const p=S.pendModal;if(!p&&!S.pendEvent){const i=S.pendInfo;if(i)showModal({eyebrow:i.eyebrow,title:i.title,scene:i.scene,body:i.body,persist:true,season:i.season,buttons:i.season?policyBtns():[{label:i.btn,primary:true}]});return}if(p==='autumn')autumnShip(yearOf(S.day));else if(p==='punish')punishment();else if(p==='route')routeChoice([]);else if(S.pendEvent){const k=S.pendEvent;fireEvent(k);if(!modalOpen)S.pendEvent=null}}
 function onSeasonStart(sea,yr){
   if(S.day>0)seasonSummary();
   S.pauses=0;
@@ -1467,7 +1519,10 @@ function onSeasonStart(sea,yr){
   }
   // 冬の始まりで畑は止まる
 }
+// 見える食料が全員の何日分か(1人1日60)
+function foodDays(v){let f=0;for(const k in ITEMS)if(ITEMS[k].food)f+=v[k]*ITEMS[k].food;return Math.floor(f/60/Math.max(1,aliveCols().length))}
 function seasonSummary(){
+  S.lastPolicy=S.policy||'none';S.policy='none'; // 前の季節の方針はここで切れる
   const prev=seasonOf(S.day-1),yr=yearOf(S.day-1);
   const ev=S.slog.slice(-8);S.slog=[];
   const c=stockCount(),vis=tribPts(c.vis);
@@ -1476,9 +1531,10 @@ function seasonSummary(){
     <div class="kv"><span class="muted">入植者</span><span>${aliveCols().length}人${S.deadNames.length?`(亡くなった人 ${S.deadNames.length})`:''}</span>
     <span class="muted">納め</span><span>${!ruled()?'もう納めない':`${Math.round(payPreview().eff)} / ${Math.round(S.trib.amount)}点(納めに回せる分)`}</span>
     <span class="muted">隠し場所</span><span>${tribPts(c.hid)}点</span>
+    <span class="muted">食料・木材</span><span>約${foodDays(c.vis)}日分 ・ 木材${c.vis.wood}</span>
     <span class="muted">恩赦・疑い</span><span>${Math.round(S.pardon)} ・ ${Math.round(S.susp)}</span></div>
     ${ev.length?`<div class="sec">この季節の出来事</div><div style="font-size:13px">${ev.map(e=>`<div>・${esc(e)}</div>`).join('')}</div>`:''}
-    <div class="sec">次の季節</div><p>${fc}</p>`,persist:true,buttons:[{label:'続ける',primary:true}]});
+    <div class="sec">次の季節</div><p>${fc}</p><p class="muted" style="font-size:13px">次の季節の方針を1つ選ぶ。効くのはその季節の間だけ。</p>`,persist:true,season:true,buttons:policyBtns()});
 }
 function tribFormula(){
   const n=aliveCols().length;let bp=0;for(const b of S.blds)if(b.built&&!fixedB(b)){for(const t in BDEF[b.type].cost)bp+=BDEF[b.type].cost[t]*ITEMS[t].p}bp/=10;
@@ -1534,18 +1590,38 @@ function springNotice(yr,names){
   showModal({eyebrow:`${yr}年目 春の船`,title:'納めの通告',scene:'spring_ship',body:`<p>${landed}</p>
    ${yr===1?`<p>今の総督は<b>${gov().n}</b>な人物だという。<span class="muted" style="font-size:12px">${gov().d}</span></p>`:''}
    <p>総督(${gov().n})の通告: 秋の船までに<b>${S.trib.amount}点</b>を納めよ。今年の指定は<b>${ITEMS[des].n}</b>。</p>
+   <div class="sec">納めた割合と結果</div>${payRules()}
    ${winterRisk?`<p style="color:#f1b49b;font-size:13px">指定が${ITEMS[des].n}の年は、冬越しの分まで納めに回すかを秋に選べる。初めは「冬越し分を残して納める」に印が付いていて、冬の分(目安${reserveOf(des)})は残る。そのぶん納めが足りなくなりやすいので、多めに貯めるか、ほかの資源も用意しておくこと。</p>`:''}
-   <p class="muted" style="font-size:12px">納めの半分以上は指定の資源で。指定外は半分の点数で数える。指定外の穀物・燻製・木材は冬越しの分を残して納める。指定の資源が穀物や木材のときも初めは冬越し分を残すが、印を外すと冬の備蓄分まで納めに回る。秋の船は、残った見える蓄えのうち100点を超えた分の${Math.round((gov().req||0.2)*10)}割も持っていく。見える所の禁制品(酒・弓・銃・鉄の胸当て)は秋の船が検める。資材が運ばれ始めた造りかけの船は、船が来るたびに見つかる。${yr===1?'初年度は猶予があり7割の量になっている。':yr===2?'2年目は8割の量になっている。':''}${S.route==='pardon'&&yr===5?'最後の大口の取り立てで、査察もある。':''}</p>`,persist:true,buttons:[{label:'わかった',primary:true}]});
+   <p class="muted" style="font-size:12px">半分以上は指定の資源で。指定外は半分の点数で数える。今の見込みと細かい決まりは「納め」画面で見られる。見える所の禁制品(酒・弓・銃・鉄の胸当て)は秋の船が検める。資材が運ばれ始めた造りかけの船は、船が来るたびに見つかる。${yr===1?'初年度は猶予があり7割の量になっている。':yr===2?'2年目は8割の量になっている。':''}${S.route==='pardon'&&yr===5?'最後の大口の取り立てで、査察もある。':''}</p>`,persist:true,buttons:[{label:'わかった',primary:true}]});
 }
 function reserveOf(t){const n=aliveCols().length;if(t==='grain')return n*15;if(t==='smoked')return n*5;if(t==='wood')return S.blds.filter(b=>b.type==='fire'&&b.built).length*10;return 0}
 // 指定の資源が穀物・木材の年に、冬越し分を残して納めるか(秋の画面と「納め」画面で選ぶ)
 function desWinterRisk(){return(S.trib.des==='grain'||S.trib.des==='wood')&&reserveOf(S.trib.des)>0}
 function keepDesReserve(){return!!S.keepDes&&desWinterRisk()}
-function payPreview(){
+// 納めた割合で変わる結果。settle と同じ境目(完納・1割までの不足・3割までの不足・それより下)
+function payTiers(){const G=gov();return[
+  {min:.999,k:'good',n:'完納',at:'100%',t:`恩赦+${G.full||20}、疑い−10、来春に技術書`},
+  {min:.9,k:'warn',n:'わずかに不足',at:'90%以上',t:'恩赦+10、来春の配給が半分'},
+  {min:.7,k:'bad',n:'不足',at:'70%以上',t:`疑い+${sv(10)}${G.noTake||aliveCols().filter(c=>!c.downed).length<2?'':'、仲間1人が本国へ連行'}`},
+  {min:-1,k:'bad',n:'大きく不足',at:'70%未満',t:`恩赦−10、疑い+${sv(30)}、来春に懲罰隊`}]}
+// 表示する割合。結果の境目とずれないよう切り捨てる(89.8% を 90% と出さない)
+function payPct(eff){const r=S.trib.amount?eff/S.trib.amount:1;return r>=.999?100:Math.floor(r*100+1e-6)}
+function payTier(eff){const r=S.trib.amount?eff/S.trib.amount:1;return payTiers().find(o=>r>=o.min)}
+function payRules(cur){return`<div class="tiers">${payTiers().map(o=>`<div class="${cur&&cur.n===o.n?'cur '+o.k:''}"><span>${o.at}</span><b>${o.n}</b><span>${o.t}</span></div>`).join('')}</div>`}
+// 印の付いていない資源も回せば見込みが上がるとき、その資源と上がった後の見込み
+function payMore(){
+  if(!S.trib.announced||S.trib.paid||!S.trib.amount)return null;const v=stockCount().vis,cur=payPreview().eff;
+  const off=TRIB.filter(t=>t!==S.trib.des&&!S.pay[t]&&v[t]>reserveOf(t));if(!off.length)return null;
+  const eff=payPreview(Object.assign({},S.pay,Object.fromEntries(off.map(t=>[t,true])))).eff;if(eff-cur<1)return null;
+  const keep=off.filter(t=>reserveOf(t)).map(t=>ITEMS[t].n+reserveOf(t)).join('・');
+  return{off,txt:`${off.map(t=>ITEMS[t].n).join('と')}も納めに回すと ${payPct(cur)}% → ${payPct(eff)}%(${payTier(eff).n})${keep?`。冬越しの分(${keep})は残る`:''}`}}
+function payMoreBox(){const m=payMore();return m?`<div class="payMore"><span>${m.txt}</span><button data-paymore>回す</button></div>`:''}
+function bindPayMore(root,after){root.querySelectorAll('[data-paymore]').forEach(b=>b.onclick=()=>{const m=payMore();if(m)for(const t of m.off)S.pay[t]=true;after()})}
+function payPreview(pay=S.pay){
   const amt=S.trib.amount,des=S.trib.des;const v=stockCount().vis;
   const desHave=keepDesReserve()?Math.max(0,v[des]-reserveOf(des)):v[des];
   const desPts=Math.min(desHave*ITEMS[des].p,amt);
-  let other=0;for(const t of TRIB)if(t!==des&&S.pay[t])other+=Math.max(0,v[t]-reserveOf(t))*ITEMS[t].p;
+  let other=0;for(const t of TRIB)if(t!==des&&pay[t])other+=Math.max(0,v[t]-reserveOf(t))*ITEMS[t].p;
   const eff=desPts+Math.min(other*0.5,amt/2,Math.max(0,amt-desPts));
   return{eff:Math.min(amt,eff),desPts,other};
 }
@@ -1566,16 +1642,17 @@ function autumnShip(yr){
   if(!S.trib.announced||S.trib.paid||S.trib.year!==yr)return;
   S.pendModal='autumn';
   const show=(msg)=>{
-    const pv=payPreview(),pct=Math.round(pv.eff/S.trib.amount*100);
+    const pv=payPreview(),pct=payPct(pv.eff);
     const best=aliveCols().filter(c=>!c.downed).sort((a,b)=>b.sk.research-a.sk.research)[0];
     const sp=best?clamp(0.5+0.04*best.sk.research+(S.research.done.includes('ledger')?0.2:0),0,0.95):0;
-    const btns=[{label:`納める(見込み ${Math.round(pv.eff)} / ${S.trib.amount}点、${pct}%)`,primary:true,fn:()=>settle()}];
+    const btns=[{label:`納める(見込み ${Math.floor(pv.eff+1e-6)} / ${S.trib.amount}点、${pct}%)`,sub:(o=>`${o.n}: ${o.t}`)(payTier(pv.eff)),primary:true,fn:()=>settle()}];
     if(S.swapYear!==yr&&best)btns.push({label:`報告書を差し替える`,sub:`${best.name}に任せる。成功率${Math.round(sp*100)}%。成功で疑い-15、失敗で+${sv(25)}`,keep:true,fn:()=>{S.swapYear=yr;const ok=rnd()<sp;const v=suspAdd(ok?-15:25);save();show(ok?`<p class="muted">${best.name}は報告書をうまくすり替えた。疑い-15。</p>`:`<p style="color:#f1b49b">${best.name}の差し替えが看守にばれた。疑い+${v}。</p>`)}});
     const bb=bribeBtn(yr,show);if(bb)btns.push(bb);
-    showModal({eyebrow:`${yr}年目 秋の船`,title:'納めの取り立て',scene:'autumn_ship',body:`${msg||''}<p>総督の使いが倉庫を検める。求められているのは<b>${S.trib.amount}点</b>(指定: ${ITEMS[S.trib.des].n})。</p>
+    showModal({eyebrow:`${yr}年目 秋の船`,title:'納めの取り立て',scene:'autumn_ship',body:`${msg||''}<p>総督の使いが倉庫を検める。求められているのは<b>${S.trib.amount}点</b>(指定: ${ITEMS[S.trib.des].n})。</p>${payMoreBox()}
       <div class="sec">納めに回す資源</div><div class="chips" id="payChips">${TRIB.map(t=>`<label class="chip ${S.pay[t]||t===S.trib.des?'hot':''}" style="display:flex;gap:4px;align-items:center"><input type="checkbox" id="mpay_${t}" data-mp="${t}" ${S.pay[t]||t===S.trib.des?'checked':''} ${t===S.trib.des?'disabled':''}>${ITEMS[t].n} ${stockCount().vis[t]}</label>`).join('')}</div>
-      <p class="muted" style="font-size:12px">指定外の資源は半分の点数。穀物と燻製は冬の分、木材は暖炉の分を残して納める(指定の資源は、下の印があるときだけ残す)。隠し場所の物は数えられない。疑いは今${Math.round(S.susp)}。</p>${desReserveBox(true)}${(()=>{const o=contrabandVis(),l=BANNED.filter(t=>o[t]>0).map(t=>ITEMS[t].n+o[t]);return l.length?`<p style="color:#f1b49b;font-size:13px">見える所に禁制品がある(${l.join('、')})。このまま納めると使いに見つかる。</p>`:''})()}`,buttons:btns});
+      <p class="muted" style="font-size:12px">指定外の資源は半分の点数。穀物と燻製は冬の分、木材は暖炉の分を残して納める(指定の資源は、下の印があるときだけ残す)。隠し場所の物は数えられない。疑いは今${Math.round(S.susp)}。</p><div class="sec">納めた割合と結果</div>${payRules(payTier(pv.eff))}${desReserveBox(true)}${(()=>{const o=contrabandVis(),l=BANNED.filter(t=>o[t]>0).map(t=>ITEMS[t].n+o[t]);return l.length?`<p style="color:#f1b49b;font-size:13px">見える所に禁制品がある(${l.join('、')})。このまま納めると使いに見つかる。</p>`:''})()}`,buttons:btns});
     document.querySelectorAll('[data-mp]').forEach(el=>el.onchange=()=>{S.pay[el.dataset.mp]=el.checked;show(msg)});
+    bindPayMore($('modalBox'),()=>show(msg));
     const kd=$('keepDes');if(kd)kd.onchange=()=>{S.keepDes=kd.checked;show(msg)};
   };
   show('');
@@ -1584,8 +1661,8 @@ function autumnShip(yr){
 function desReserveBox(strong,id='keepDes'){
   if(!desWinterRisk())return'';const des=S.trib.des,n=ITEMS[des].n,res=reserveOf(des),have=stockCount().vis[des];
   const takeN=Math.ceil(S.trib.amount/ITEMS[des].p),left=keepDesReserve()?Math.min(have,res):Math.max(0,have-takeN);
-  const warn=!keepDesReserve()&&left<res?`<div style="color:#f1b49b;font-size:${strong?13:12}px">${strong?'<b>注意</b>: ':''}このまま納めると、冬越しの${n}は${left}しか残らない(冬に要る目安${res})。</div>`:'';
-  return`<div style="display:flex;flex-direction:column;gap:4px;margin-top:4px">${warn}<label style="display:flex;gap:6px;align-items:flex-start;font-size:12px"><input type="checkbox" id="${id}" ${S.keepDes?'checked':''}><span>指定の${n}も冬越し分(${res})を残して納める<span class="muted">(納めが足りなくなるおそれ)</span></span></label></div>`}
+  const warn=!keepDesReserve()&&left<res?`<div style="color:#f1b49b;font-size:13px">${strong?'<b>注意</b>: ':''}このまま納めると、冬越しの${n}は${left}しか残らない(冬に要る目安${res})。</div>`:'';
+  return`<div style="display:flex;flex-direction:column;gap:4px;margin-top:4px">${warn}<label style="display:flex;gap:6px;align-items:flex-start;font-size:13px"><input type="checkbox" id="${id}" ${S.keepDes?'checked':''}><span>指定の${n}も冬越し分(${res})を残して納める<span class="muted">(納めが足りなくなるおそれ)</span></span></label></div>`}
 function settle(){
   S.pendModal=null;
   const yr=yearOf(S.day);const found=inspect('総督の使い');const paid=doPay();const short=1-paid/S.trib.amount;let res;const G=gov(),full=G.full||20;
@@ -1602,14 +1679,14 @@ function settle(){
   // 翌年の納めの算定に使う蓄えは、納めと徴発を終えて実際に残った分
   S.lastStores=tribPts(stockCount().vis);
   if(S.susp>=80&&!S.punish){S.punish=true;res+=' 疑いが80を超えた。来春、懲罰隊が来る。'}
-  S.trib.paid=true;S.trib.pct=Math.round(paid/S.trib.amount*100);S.trib.res=short<=0.001?'完納':short<=0.1?'ほぼ完納':'不足';
+  S.trib.paid=true;S.trib.pct=payPct(paid);S.trib.res=short<=0.001?'完納':short<=0.1?'ほぼ完納':'不足';
   if(found)res+=' 禁制品も見つかった。';
   const reqTxt=req?` さらに余剰から${req}点を持っていかれた。`:'';
   log(`秋の船: ${res}${reqTxt}`,short<=0.1?'good':'bad');
   if(S.route==='pardon'&&yr===5){finalPardon();return}
   closeModal();
   // 結果は通知だけでなく画面でも見せる(読み込み直しても出し直す)
-  showModal({eyebrow:`${yr}年目 秋の船`,title:'取り立ての結果',persist:true,body:`<p><b>${Math.round(paid)} / ${S.trib.amount}点</b>(${S.trib.pct}%)を納めた。</p><p>${esc(res+reqTxt)}</p><p class="muted" style="font-size:12px">恩赦 ${Math.round(S.pardon)} ・ 疑い ${Math.round(S.susp)}。次の納めは来年の春の船で告げられる。</p>`,buttons:[{label:'続ける',primary:true}]});
+  showModal({eyebrow:`${yr}年目 秋の船`,title:'取り立ての結果',persist:true,body:`<p><b>${Math.floor(paid+1e-6)} / ${S.trib.amount}点</b>(${S.trib.pct}%)を納めた。</p><p>${esc(res+reqTxt)}</p><p class="muted" style="font-size:12px">恩赦 ${Math.round(S.pardon)} ・ 疑い ${Math.round(S.susp)}。次の納めは来年の春の船で告げられる。</p>`,buttons:[{label:'続ける',primary:true}]});
 }
 function punishment(){
   const pts=Math.round(150+S.susp*0.6);
@@ -1663,18 +1740,18 @@ function chooseRoute(r){
     const cap=aliveCols().length*20;let carried=0;const keep={};
     // 武器と防具は身に着けて全部持ち出す。ほかは食料・木材・鉄・酒の順に、持てるだけ
     const ARMS=['musket','bow','plate','vest'],PRI={smoked:0,meal:1,meat:2,grain:3,wood:4,iron:5,ale:6,fish:7};
-    for(const k of Object.keys(S.items).sort((x,y)=>(PRI[S.items[x].t]??9)-(PRI[S.items[y].t]??9))){const s=S.items[k];if(fbOf(iy(+k))>100)continue;const take=ARMS.includes(s.t)?s.n:Math.min(s.n,Math.max(0,cap-carried));if(take>0){keep[s.t]=(keep[s.t]||0)+take;if(!ARMS.includes(s.t))carried+=take}delete S.items[k]}
+    for(const k of Object.keys(S.items).sort((x,y)=>(PRI[S.items[x].t]??9)-(PRI[S.items[y].t]??9))){const s=S.items[k];if(fbOf(iy(+k))>FT)continue;const take=ARMS.includes(s.t)?s.n:Math.min(s.n,Math.max(0,cap-carried));if(take>0){keep[s.t]=(keep[s.t]||0)+take;if(!ARMS.includes(s.t))carried+=take}delete S.items[k]}
     // 岩山には木がない。廃墟に残っていた古材で、最低限の薪(木材15)は手元に残る
     if((keep.wood||0)<15)keep.wood=15;
-    if(!bldAt[idx(29,yOfFb(106))])addBld('door',29,yOfFb(106),true);
-    for(const b of S.blds.slice())if(fbOf(b.y)<=100&&!fixedB(b))removeBld(b);
-    for(let i=0;i<N;i++){if(S.zone[i]&&fbOf(iy(i))<=100){S.zone[i]=0}S.desig[i]=0}S.desigList={};S.crop={};
-    for(let fb=107;fb<=109;fb++)for(let x=27;x<=31;x++)S.zone[idx(x,yOfFb(fb))]=Z_STOCK;
-    let off=0;for(const t in keep){dropNear(idx(27+(off%5),yOfFb(109-Math.floor(off/5))),t,keep[t]);off++}
-    aliveCols().forEach((c,k)=>{c.job=null;c.path=null;c.carry=null;c.x=27.5+(k%5);c.y=yOfFb(108)+.5});
-    S.guards=[];addBld('fire',29,yOfFb(108),true);
+    if(!bldAt[idx(29,yOfFb(FT+6))])addBld('door',29,yOfFb(FT+6),true);
+    for(const b of S.blds.slice())if(fbOf(b.y)<=FT&&!fixedB(b))removeBld(b);
+    for(let i=0;i<N;i++){if(S.zone[i]&&fbOf(iy(i))<=FT){S.zone[i]=0}S.desig[i]=0}S.desigList={};S.crop={};
+    for(let fb=FT+7;fb<=FT+9;fb++)for(let x=27;x<=31;x++)S.zone[idx(x,yOfFb(fb))]=Z_STOCK;
+    let off=0;for(const t in keep){dropNear(idx(27+(off%5),yOfFb(FT+9-Math.floor(off/5))),t,keep[t]);off++}
+    aliveCols().forEach((c,k)=>{c.job=null;c.path=null;c.carry=null;c.x=27.5+(k%5);c.y=yOfFb(FT+8)+.5});
+    S.guards=[];addBld('fire',29,yOfFb(FT+8),true);
     log(`山賊の道を選んだ。持てるだけ(${carried}個)を担いで岩山の廃墟へ移った。遠征は「納め」画面から出せる。`,'bad');
-    cam.x=29-cam.vw/2;cam.y=yOfFb(108)-cam.vh/2;
+    cam.x=29-cam.vw/2;cam.y=yOfFb(FT+8)-cam.vh/2;
   }
 }
 function finalPardon(){
@@ -1719,7 +1796,7 @@ function sendExpedition(n,k=S.exTo||'village'){
 function updateExped(){
   for(const ex of S.exped.slice()){if(S.t<ex.back)continue;S.exped=S.exped.filter(o=>o!==ex);
     const cs=ex.ids.map(id=>S.cols.find(c=>c.id===id)).filter(Boolean),k=ex.target[1];const p=ex.p??expedP(cs,k);
-    const [x,y]=[29,yOfFb(108)];
+    const [x,y]=[29,yOfFb(FT+8)];
     for(const c of cs){c.away=false;c.onExped=false;c.x=x+.5;c.y=y+.5}
     if(k==='convoy')S.convoyHits=(S.convoyHits||0)+1;
     if(rnd()<p){const m=cs.length,g=k==='convoy'?4+m*3:k==='other'?8+m*7:6+m*5,got=[`穀物${g}`];dropNear(idx(x,y+1),'grain',g);
@@ -1737,7 +1814,7 @@ function frLabel(v){return v<-50?'敵対':v<0?'険悪':v<50?'中立':'友好'}
 function ruled(){return !S.earlyIndep&&(!S.route||S.route==='pardon')} // まだ看守の目がある
 function hopeAll(v){for(const c of aliveCols())c.hope=clamp(c.hope+v,0,100)}
 function fleetWhen(){return`${S.fleetYear}年目の${S.fleetAutumn?'秋':'春'}`} // 懲罰艦隊が来る時期
-function dropPt(){return S.route==='bandit'?idx(29,yOfFb(107)):idx(32,yOfFb(9))}
+function dropPt(){return S.route==='bandit'?idx(29,yOfFb(FT+7)):idx(32,yOfFb(9))}
 function planEvents(sea,yr){
   S.evq=(S.evq||[]).filter(e=>e.at>S.t);
   const n=1+(rnd()<0.5?1:0);
@@ -1823,7 +1900,7 @@ function fireEvent(k){
   }
   if(k==='runaway'){
     if(aliveCols().length>=20){fireEvent('wreck');return}
-    const used=new Set(S.cols.map(c=>c.name));const c=S.pendCol||mkCol(32,yOfFb(62),used,S.crime);c.crime='脱走囚';c.bad='限界で脱走しやすい';S.pendCol=c; // 答えるまで保存に残し、読み込み直しで引き直せないようにする
+    const used=new Set(S.cols.map(c=>c.name));const c=S.pendCol||mkCol(32,yOfFb(CT+2),used,S.crime);c.crime='脱走囚';c.bad='限界で脱走しやすい';S.pendCol=c; // 答えるまで保存に残し、読み込み直しで引き直せないようにする
     const desc=`<p>森から痩せた男がよろめき出てきた。隣の島から逃げてきたという。名は${esc(c.name)}、元${esc(c.prev)}。${SKN[SK.reduce((a,b)=>c.sk[b]>c.sk[a]?b:a)]}が得意らしい。</p>`;
     const join=()=>{S.cols.push(c);autoRole(c)};
     const btns=ruled()?[
@@ -1872,7 +1949,8 @@ function useBook(id){
 }
 
 // ===== 一時停止と保存 =====
-function autoPause(essential){if(!essential){S.pauses++;if(S.pauses>4)return}if(speed>0){prevSpeed=speed;setSpeed(0)}}
+let autoJust=false; // このコマで自動停止したか。続けて開いた画面を閉じたら、元の速さに戻す(襲撃中は止めたまま)
+function autoPause(essential){if(!essential){S.pauses++;if(S.pauses>4)return}if(speed>0){prevSpeed=speed;setSpeed(0);autoJust=true}}
 const SAVE_KEY='ryukeito-save-1';
 // 自動保存(毎日の始まりと、アプリを離れたとき)と、手動の保存枠3つ。どれもこの端末のブラウザに残る。
 const SLOTS=3,slotKey=n=>'ryukeito-slot-'+n,metaKey=k=>k+'-meta';
@@ -1910,9 +1988,9 @@ function migrate(o){const d={fr:{bandit:-40,native:-20,pirate:-30,colony:0},evq:
   if(o.route==='bandit')for(const b of o.blds)if(b.guard&&b.type==='bed'){b.type='gbed';b.owner=null}
   return o}
 // 武器が物になる前の保存: 研究が済んでいた分の弓・銃を人数分配る
-function upgradeV2(){if(S.v2)return;S.v2=1;const n=aliveCols().length,at=S.route==='bandit'?idx(29,yOfFb(107)):idx(30,yOfFb(22));
+function upgradeV2(){if(S.v2)return;S.v2=1;const n=aliveCols().length,at=S.route==='bandit'?idx(29,yOfFb(FT+7)):idx(30,yOfFb(22));
   if(S.research.done.includes('bow'))dropNear(at,'bow',n);if(S.research.done.includes('gun')&&(S.route==='indep'||S.earlyIndep))dropNear(at,'musket',n)}
-function loadKey(key){try{const s=localStorage.getItem(key);if(!s)return false;const o=migrate(JSON.parse(s));o.terr=Uint8Array.from(o.terr);o.feat=Uint8Array.from(o.feat);o.stumps=Uint8Array.from(o.stumps||new Array(N).fill(0));S=o;plans=[];undoStack=[];unreachable={};selected=null;selTile=null;roomCount=-1;doorlessCount=-1;armT=-1;wornT=-1;goalKey='';goalId='';goalScrolled=false;fx=[];goalMin=compactQ.matches;rebuildBldAt();fishCache=null;regenShade();calcRooms();upgradeV2();return true}catch(e){return false}}
+function loadKey(key){try{const s=localStorage.getItem(key);if(!s)return false;const o=migrate(JSON.parse(s));setMap(o.terr.length/W);o.terr=Uint8Array.from(o.terr);o.feat=Uint8Array.from(o.feat);o.stumps=Uint8Array.from(o.stumps||new Array(N).fill(0));S=o;plans=[];undoStack=[];unreachable={};selected=null;selTile=null;roomCount=-1;doorlessCount=-1;armT=-1;wornT=-1;goalKey='';goalId='';goalScrolled=false;fx=[];goalMin=compactQ.matches||!!S.goals.tutDone;rebuildBldAt();fishCache=null;regenShade();calcRooms();upgradeV2();return true}catch(e){if(S&&S.terr.length!==N){setMap(S.terr.length/W);rebuildBldAt();regenShade();calcRooms()}return false}}
 function metaText(m){if(!m)return'空き';const t=m.at?new Date(m.at):null;return`${m.label||'?'}${m.cols!=null?` ・ ${m.cols}人`:''}${m.crime?` ・ ${m.crime}`:''}${t?`<br><small class="muted">${t.getMonth()+1}/${t.getDate()} ${String(t.getHours()).padStart(2,'0')}:${String(t.getMinutes()).padStart(2,'0')} に保存</small>`:''}`}
 function resumeFrom(key,msg){if(!loadKey(key)){toast('読み込めなかった','bad');return}if(!SEASON_KEYS.includes(key))pruneSeasonSaves();closeSheet();$('info').hidden=true;$('title').hidden=true;tool='look';buildType=null;ghost=null;pend=null;$('hint').hidden=true;$('planBar').hidden=true;startCam();miniDefault();setSpeed(1);refreshTools();toast(msg,'');resumePending()}
 function regenShade(){const r=mulberry(S.seed),n=makeNoise(r,2);for(let y=0;y<H;y++)for(let x=0;x<W;x++)shade[idx(x,y)]=(n(x,y)-0.5)*0.12}
@@ -1935,7 +2013,7 @@ function sim(dt){
   if(S.raid&&S.t>=S.raid.at&&!S.raidActive){const r=S.raid;S.raid=null;const v=stockCount();let pts=Math.round(([20,40,30,30][sea]+0.05*(tribPts(v.vis)+tribPts(v.hid)*0.5)+4*aliveCols().length)*({bandit:1,pirate:1.2,native:0.8,soldier:1}[r.kind])*(S.recoverUntil>S.t?0.7:1)*(r.kind==='soldier'?1.5:1)*([0.5,0.65,0.8,0.9][yearOf(S.day)-1]||1));
     // 蓄えが増えても、棍棒の敵で数えて人数+1人ぶんまで(4〜5年目に人数の1.5倍で押し寄せて一度で崩れるのを防ぐ)
     if(r.kind!=='soldier')pts=Math.min(pts,Math.round(10*(aliveCols().length+1)));
-    spawnRaid(r.kind,pts+(r.kind==='soldier'?40*Math.min(2,S.convoyHits||0):0),{bandit:'山賊団',pirate:'海賊',native:'先住民の戦士',soldier:'討伐隊'}[r.kind]);if(r.kind==='soldier')S.convoyHits=0}
+    spawnRaid(r.kind,pts+(r.kind==='soldier'?40*Math.min(2,S.convoyHits||0):0),{bandit:'山賊団',pirate:'海賊',native:'先住民の戦士',soldier:'討伐隊'}[r.kind]);if(r.kind==='soldier')S.convoyHits=0;const tr=policy().trap;if(tr){for(const e of S.enemies)e.hp=Math.round(e.maxhp*tr);toast('仕掛けた罠で、敵は傷を負っている','good')}}
   for(const c of S.cols)updateCol(c,dt,ndt);
   for(const e of S.enemies)updateEnemy(e,dt);
   if(!S.ghTried){S.ghTried=true;if(ruled()&&!S.blds.some(b=>b.guard)&&buildGuardHouse()){for(const b of S.blds.filter(o=>o.type==='post'&&!o.guard))removeBld(b);const p=ghPost();for(const g of S.guards){g.post=p;const [x,y]=nearestPassable(Math.floor(g.x),Math.floor(g.y));g.x=x+.5;g.y=y+.5;g.path=null}roomT=0}if(S.gRation==null)S.gRation=GR_FULL}
@@ -1966,7 +2044,8 @@ function startCam(){const r=cv.getBoundingClientRect();cam.z=clamp(Math.max(Math
 // 引ける限度。横長の広い画面では、島の全体が収まる所で止める
 function minZoom(){if(!railQ.matches)return 4;const r=cv.getBoundingClientRect();return Math.max(4,Math.min(r.width/(W+4),r.height/(H+4)))}
 // 画面が地図より広いときは真ん中に置く。横は右の板に隠れていない幅で考える(板の下の土地も見られる所まで動かせる)
-function clampCam(){const vw=openVw();cam.x=vw>W+4?(W-vw)/2:clamp(cam.x,-2,W+2-vw);cam.y=cam.vh>H+4?(H-cam.vh)/2:clamp(cam.y,-2,H+2-cam.vh)}
+function clampCam(){const vw=openVw();cam.x=vw>W+4?(W-vw)/2:clamp(cam.x,-2,W+2-vw);const top=S&&S.raidActive?-12:-2; // 襲撃中は北の端を下げて、上の帯に敵が隠れないようにする
+  cam.y=cam.vh>H+4?(H-cam.vh)/2:clamp(cam.y,top,H+2-cam.vh)}
 // 地図の枠の大きさが変わったとき(回転・窓の変更)は、見ていた中心を保つ
 function stageResized(){const x=cam.x+cam.vw/2,y=cam.y+cam.vh/2;resize();cam.x=x-cam.vw/2;cam.y=y-cam.vh/2;clampCam();render()}
 const TC={[T_WATER]:[29,58,74],[T_SAND]:[176,156,113],[T_GRASS]:[72,86,55],[T_MARSH]:[58,72,58],[T_MFLOOR]:[104,98,89],[T_STREAM]:[48,84,96]};
@@ -2066,8 +2145,8 @@ function drawNoZone(){const x0=Math.max(0,Math.floor(cam.x)),y0=Math.max(0,Math.
     ctx.fillRect(x,y,1,1);ctx.moveTo(x,y+.5);ctx.lineTo(x+.5,y);ctx.moveTo(x,y+1);ctx.lineTo(x+1,y);ctx.moveTo(x+.5,y+1);ctx.lineTo(x+1,y+.5)}}
   ctx.stroke();
   if(tool==='cache'&&S.route!=='bandit'){ctx.strokeStyle='rgba(190,160,230,.9)';ctx.lineWidth=Math.max(.08,2.5/cam.z);ctx.setLineDash([.4,.25]);ctx.beginPath();
-    for(const fb of [61,100]){const yy=fb===61?yOfFb(61)+1:yOfFb(100);if(yy<y0-1||yy>y1+1)continue;ctx.moveTo(0,yy);ctx.lineTo(W,yy)}ctx.stroke();ctx.setLineDash([]);
-    const yy=yOfFb(61)+1;if(yy>=y0&&yy<=y1+1)sizeLabel(cam.x+cam.vw/2-.5,yy,1,0,'ここから上が森(隠し場所を置ける)')}}
+    for(const yy of [yOfFb(CT+1)+1,yOfFb(FT)]){if(yy<y0-1||yy>y1+1)continue;ctx.moveTo(0,yy);ctx.lineTo(W,yy)}ctx.stroke();ctx.setLineDash([]);
+    const yy=yOfFb(CT+1)+1;if(yy>=y0&&yy<=y1+1)sizeLabel(cam.x+cam.vw/2-.5,yy,1,0,'ここから上が森(隠し場所を置ける)')}}
 // 建物が占める範囲 [左, 上, 幅, 高さ](大きい建物は FOOT の範囲、ほかは1マス)
 function footRect(type,x,y){const f=FOOT[type];return f?[x+f[0],y+f[2],f[1]-f[0]+1,f[3]-f[2]+1]:[x,y,1,1]}
 function drawPlans(){const t=performance.now()/1000;ctx.save();ctx.setLineDash([.16,.1]);ctx.lineDashOffset=-t*.4;
@@ -2313,7 +2392,7 @@ function placeGhost(){if(!ghost)return;const [x,y]=ghostTile();const b=bpAt(x,y)
     if(bpStarted(b)){feel(false);toast(`${BDEF[b.type].n}はもう資材が運ばれ始めている。やめるなら「取消」で解体する`,'bad');return}
     dropBp(b);forgetUndo(b.id);toast(`${BDEF[b.type].n}の設計図を取り下げた`,'');feel(true);buildHint();return}
   const why=placeBlock(buildType,x,y);if(why){feel(false);toast('そこには置けない: '+why,'bad');return}
-  placeNow([[buildType,x,y]])}
+  const warn=placeWarn(buildType,x,y);if(placeNow([[buildType,x,y]])&&warn)toast(`${BDEF[buildType].n}の設計図を置いたが、${warn}`,'bad')}
 function confirmPend(){if(!pend||dragRect)return;if(tool==='build'){const n=placeNow(wallTiles(pend).map(([x,y])=>[buildType,x,y]));if(n)pend=null}
   else{feel(!!applyRect(pend,isSingleRect(pend)));pend=null}if(!pend)clearRectGesture();pendHint()}
 function undo(){let u;while((u=undoStack.pop())){if(u.k!=='place'||u.ids.some(id=>S.blds.some(o=>o.id===id&&!o.built)))break} // もう無い設計図だけの記録は飛ばす
@@ -2323,27 +2402,45 @@ function undo(){let u;while((u=undoStack.pop())){if(u.k!=='place'||u.ids.some(id
   buildHint()}
 function leaveBuild(){}
 function costText(c,mul=1){return Object.entries(c).map(([a,n])=>ITEMS[a].n+n*mul).join('、')}
+// 見える蓄えと、まだ建っていない設計図がこれから使う分
+function matHave(t){let res=0;for(const b of S.blds)if(!b.built)res+=Math.max(0,(BDEF[b.type].cost[t]||0)-(b.del[t]||0));return{have:stockCount().vis[t],res}}
+function matText(cost,mul=1){return Object.entries(cost).map(([t,k])=>{const n=k*mul,{have,res}=matHave(t),lack=n-Math.max(0,have-res);
+  return`${ITEMS[t].n}${n}(手持ち${have}${res?`・設計図の分${res}`:''})${lack>0?` <span class="ng">${lack}足りない</span>`:''}`}).join('、')}
+function haveText(){return'手持ち: '+['wood','stone','iron'].map(t=>{const{have,res}=matHave(t);return`${ITEMS[t].n}${have}${res?`(設計図の分${res})`:''}`}).join('・')}
+// 設計図の壁と扉も数えて、囲まれた場所か
+function planBoundary(i){const b=bldAt[i];return isBoundary(i)||!!(b&&(isWallType(b.type)||b.type==='door'))}
+function plannedRoom(x,y){const seen=new Set([idx(x,y)]),q=[idx(x,y)];
+  while(q.length){const i=q.pop(),cx=ix(i),cy=iy(i);if(S.terr[i]===T_WATER||cx===0||cy===0||cx===W-1||cy===H-1||seen.size>ROOM_MAX)return false;
+    for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const n=idx(cx+dx,cy+dy);if(!seen.has(n)&&!planBoundary(n)){seen.add(n);q.push(n)}}}
+  return true}
+// 置けるが、たぶん思った通りにならない置き方への注意
+function placeWarn(type,x,y){
+  if(type==='bed'&&!plannedRoom(x,y))return'屋根のない場所。壁と扉で囲んだ中に置く方がよく眠れる';
+  if(type==='door'){const w=bldAt[idx(x,y)];if(w&&isWallType(w.type))return null;const B=(dx,dy)=>inb(x+dx,y+dy)&&planBoundary(idx(x+dx,y+dy));
+    if(!(B(-1,0)&&B(1,0)||B(0,-1)&&B(0,1)))return'壁の列に入っていない。壁の1マスに重ねて置く'}
+  return null}
 function planBar(){const bar=$('planBar');const top=undoStack[undoStack.length-1];if(tool!=='build'||!top){bar.hidden=true;return}bar.hidden=false;
   $('undoBtn').disabled=false;$('planClear').hidden=$('planGo').hidden=true;$('undoLabel').textContent='戻す';$('undoBtn').setAttribute('aria-label','直前に置いた設計図を取り下げる');
   $('planText').innerHTML=`<b>直前に置いた: ${top.sum}</b><small>資材が運ばれる前なら戻せる</small>`}
 function daysToShip(){const d=S.day%YD;return d<1?1-d:d<13?13-d:YD+1-d} // 春の船は年の2日目、秋の船は14日目に着く
 function buildHint(){ // 建築中の下の帯
+  $('hintGo').hidden=true;
   planBar();if(tool!=='build'||!buildType){$('hintOk').hidden=true;return}
   const d=BDEF[buildType],ok=$('hintOk');$('hint').hidden=false;ok.hidden=false;let h;
   if(isWallType(buildType)){
     if(pend){const [x0,y0,x1,y1]=pend,w=x1-x0+1,hh=y1-y0+1,ts=wallTiles(pend),n=ts.filter(([x,y])=>!placeBlock(buildType,x,y)).length;
-      h=`<b>${d.n} ${w}×${hh}</b>${w>2&&hh>2?`(中 ${w-2}×${hh-2})`:''} ・ ${n}枚 ${costText(d.cost,n)}${n<ts.length?` <span class="ng">${ts.length-n}マスは置けない</span>`:''}<small>角で大きさ、中をなぞると位置、外をなぞるとやり直し</small>`;
+      h=`<b>${d.n} ${w}×${hh}</b>${w>2&&hh>2?`(中 ${w-2}×${hh-2})`:''} ・ ${n}枚 ${matText(d.cost,n)}${n<ts.length?` <span class="ng">${ts.length-n}マスは置けない</span>`:''}<small>角で大きさ、中をなぞると位置、外をなぞるとやり直し</small>`;
       ok.disabled=!n;ok.textContent=`${n}枚 置く`}
     else{h=`<b>${d.n}</b>: なぞって四角く並べる<small>なぞったあと角で大きさを直せる${panTip()}</small>`;ok.hidden=true}}
   else{if(!ghost)return;const [x,y]=ghostTile(),why=placeBlock(buildType,x,y);
-    const mine=bpAt(x,y),again=mine&&mine.type===buildType,late=again&&bpStarted(mine);
-    h=`<b>${d.n}</b> ${late?'<span class="ng">資材が運ばれ始めている(「取消」で解体)</span>':again?'<span class="ng">置いた設計図。もう一度押すと取り下げる</span>':why?`<span class="ng">置けない: ${esc(why)}</span>`:costText(d.cost)}${buildType==='ship'&&ruled()&&!again?`<small class="ng">資材が運ばれ始めた船は、春と秋の船に必ず見つかって焼かれる。次の船まであと${daysToShip()}日。それまでに仕上げて船出する</small>`:''}<small>どこをなぞっても動く・同じ所を2回タップでも置ける・${panShort()}</small>`;
+    const mine=bpAt(x,y),again=mine&&mine.type===buildType,late=again&&bpStarted(mine),warn=!why&&placeWarn(buildType,x,y);
+    h=`<b>${d.n}</b> ${late?'<span class="ng">資材が運ばれ始めている(「取消」で解体)</span>':again?'<span class="ng">置いた設計図。もう一度押すと取り下げる</span>':why?`<span class="ng">置けない: ${esc(why)}</span>`:matText(d.cost)+(warn?` <span class="ng">注意: ${warn}</span>`:'')}${buildType==='ship'&&ruled()&&!again?`<small class="ng">資材が運ばれ始めた船は、春と秋の船に必ず見つかって焼かれる。次の船まであと${daysToShip()}日。それまでに仕上げて船出する</small>`:''}<small>どこをなぞっても動く・同じ所を2回タップでも置ける・${panShort()}</small>`;
     ok.disabled=(!!why&&!again)||late;ok.textContent=again?'取り下げる':'ここに置く'}
   $('hintText').innerHTML=h}
 function cancelBuilding(i,single){const b=coverBld(i);return b&&(!b.built||(single&&!fixedB(b)))?b:null}
 // 畑にできるマス、隠し場所を置ける列(森の区域。山賊の道ではどこでも)
 function farmable(i){return(S.terr[i]===T_GRASS||S.terr[i]===T_MARSH)&&!S.feat[i]&&!coverBld(i)&&!S.zone[i]}
-function cacheArea(y){const fb=fbOf(y);return(fb>=61&&fb<=100)||S.route==='bandit'}
+function cacheArea(y){const fb=fbOf(y);return(fb>CT&&fb<=FT)||S.route==='bandit'}
 function rectTargets(r,single){
   const [x0,y0,x1,y1]=normRect(r),tiles=[];let count=0,cacheLimit=0,cacheCount=0;
   if(tool==='cache')for(let k=0;k<N;k++)if(S.zone[k]===Z_CACHE)cacheCount++;
@@ -2449,7 +2546,10 @@ function rectCount(r,n){const w=r[2]-r[0]+1,h=r[3]-r[1]+1,name=$('t_'+tool).text
   const count=tool==='chop'?`木 ${n}本`:tool==='mine'?`岩 ${n}か所`:tool==='cancel'?`指定 ${n}件`:`${n}マス`;
   let why='';if(tool==='cache'&&!n){let c=0;for(let k=0;k<N;k++)if(S.zone[k]===Z_CACHE)c++;why=c>=8?'(隠し場所は8マスまで)':S.route==='bandit'?'(空いている場所を選んでください)':'(森の区域=地図の中ほどより上にだけ作れる)'}
   const label=`${name} ${w}×${h}・${count}${why}`,hint=$('hintText'),ok=$('hintOk');if(hint.textContent!==label)hint.textContent=label;if(ok.disabled!==!n)ok.disabled=!n}
-function pendHint(){if(tool==='build'){buildHint();return}const ok=$('hintOk');$('hint').hidden=false;ok.hidden=!pend;
+function forestInView(){return S.route==='bandit'||cacheArea(Math.max(0,Math.ceil(cam.y)))}
+function goForest(){centerOn(32,yOfFb(CT+Math.round((FT-CT)*0.375)))}
+$('hintGo').onclick=()=>{pend=null;goForest();pendHint()};
+function pendHint(){$('hintGo').hidden=tool!=='cache'||forestInView();if(tool==='build'){buildHint();return}const ok=$('hintOk');$('hint').hidden=false;ok.hidden=!pend;
   if(pend){ok.textContent='決める';rectCount(pend,rectTargets(pend,isSingleRect(pend)).count)}else $('hintText').textContent=HINTS[tool]+rectTip()}
 function onTool(k){
   if(railQ.matches&&sheetKind===k){closeSheet();return}
@@ -2496,7 +2596,7 @@ function showInfo(en){
     $('infoMore').onclick=()=>openSheet('people',c.id);
     $('infoRole').onchange=e=>{setRole(c,e.target.value);e.target.blur();showInfo()};
   }else if(en){box.dataset.who='';box.innerHTML=`<div class="row" style="justify-content:space-between"><h3>${UNITS[en.u].n}</h3><button id="infoClose">×</button></div><div class="muted">${WEAP[UNITS[en.u].w].n}を持っている。体力 ${Math.max(0,Math.round(en.hp))}</div>`}
-  else if(selTile!=null){box.dataset.who='';const i=selTile;const parts=[];const tn=['海','砂浜','草地','湿地','岩山の地面','小川'][S.terr[i]];parts.push(tn);const fb=fbOf(iy(i));parts.push(fb<=15?'海岸':fb<=60?'植民地':fb<=100?'森':'岩山');
+  else if(selTile!=null){box.dataset.who='';const i=selTile;const parts=[];const tn=['海','砂浜','草地','湿地','岩山の地面','小川'][S.terr[i]];parts.push(tn);const fb=fbOf(iy(i));parts.push(fb<=15?'海岸':fb<=CT?'植民地':fb<=FT?'森':'岩山');
     if(S.feat[i])parts.push(['','木','岩','鉄鉱石'][S.feat[i]]);const b=coverBld(i);if(b)parts.push(bName(b)+(b.built?'':b.type==='ship'?`(造りかけ ${shipPct(b)}%)`:'(設計図)'));
     const gOn=S.guards.filter(g=>g.hp>0&&!g.hostile&&Math.floor(g.x)===ix(i)&&Math.floor(g.y)===iy(i));
     const ghHere=ruled()&&(isGuardB(b)||(rooms[roomOf[i]]&&rooms[roomOf[i]].guard)||gOn.length);
@@ -2584,6 +2684,8 @@ function drawJobTags(z){
 function jobName(j){if(!j)return'考えている';return{idle:'ぶらぶらしている',sleep:'寝床へ向かう',eat:'食事',chop:'伐採',mine:'採掘',build:j.st===2?'建てている':'資材を運ぶ',haul:'運搬',farm:'畑仕事',cook:'料理',craft:'加工',fish:'漁',research:'研究',treat:'手当て',nurse:'看病',hunt:'狩り',joy:'娯楽'}[j.k]||j.k}
 
 let sheetKind=null;
+const openDet=new Set(); // 開いている説明。画面は作り直されるので、ここで覚える
+function det(id,label,html){return`<details data-det="${id}" ${openDet.has(id)?'open':''}><summary>${label}</summary><div class="muted">${html}</div></details>`}
 let sheetFresh=false;
 function selectBuild(t){clearRectGesture();buildType=t;tool='build';pend=null;if(keepSheet())renderSheet();else closeSheet();$('info').hidden=true;selected=null;selTile=null;
   if(!isWallType(t)){ // 仮置き: 前の位置が画面内ならそのまま、なければ画面の真ん中(下の帯より上)
@@ -2601,64 +2703,65 @@ function renderSheet(){
     const g=curGoal(),gcat=g&&g.sub&&BUILD_CATS.find(c=>c.items.includes(g.sub));
     if(sheetFresh&&gcat)buildCat=gcat.id;sheetFresh=false;
     const cat=BUILD_CATS.find(c=>c.id===buildCat)||BUILD_CATS[0];
-    body.innerHTML=`<div class="btabs" role="tablist">${BUILD_CATS.map(c=>`<button role="tab" data-cat="${c.id}" class="${c.id===cat.id?'on':''}${gcat&&gcat.id===c.id&&c.id!==cat.id?' pulse':''}" aria-selected="${c.id===cat.id}">${c.n}</button>`).join('')}</div>
+    body.innerHTML=`<div id="buildHave" class="muted" style="font-size:13px">${haveText()}</div><div class="btabs" role="tablist">${BUILD_CATS.map(c=>`<button role="tab" data-cat="${c.id}" class="${c.id===cat.id?'on':''}${gcat&&gcat.id===c.id&&c.id!==cat.id?' pulse':''}" aria-selected="${c.id===cat.id}">${c.n}</button>`).join('')}</div>
       <div class="grid2">${cat.items.map(t=>{const d=BDEF[t],lock=d.req&&!S.research.done.includes(d.req),ak=BUILD_ART[t]||t;return`<button class="bopt${t===buildType&&tool==='build'?' cur':''}" data-b="${t}" ${lock?'disabled':''}>${assetReady(ak)?`<img src="${ASSETS[ak].src}" alt="">`:''}<b>${d.n}</b><small>${costText(d.cost)}${lock?' ・ 要研究':''}</small><small>${d.d}</small></button>`}).join('')}</div>
-      <p class="muted" style="font-size:12px;margin:0">${cat.id==='room'?'壁はなぞると四角く並ぶ。扉は壁の上に置ける。':'選ぶと地図に仮置きが出る。なぞって動かし「ここに置く」で設計図になる。資材が運ばれる前なら、置いた設計図をもう一度タップするか「戻す」で取り下げられる。'}設計図に資材が運ばれると建つ。</p>`;
+      <p class="muted" style="font-size:13px;margin:0">${cat.id==='room'?'壁はなぞると四角く並ぶ。扉は壁の上に置ける。':'選ぶと地図に仮置きが出る。なぞって動かし「ここに置く」で設計図になる。資材が運ばれる前なら、置いた設計図をもう一度タップするか「戻す」で取り下げられる。'}設計図に資材が運ばれると建つ。</p>`;
     if(g&&g.sub){const el=body.querySelector(`[data-b="${g.sub}"]`);if(el)el.classList.add('pulse')}
     body.querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>{buildCat=b.dataset.cat;renderSheet()});
     body.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>selectBuild(b.dataset.b));return}
   if(k==='people'){title.textContent=`入植者 ${aliveCols().length}人`;
-    body.innerHTML=`<p class="muted" style="font-size:12px;margin:0">仕事の割り振りは「役割」で決める。入植者は役割の仕事を左から順に探し、見つかったものをする。どれもなければ運搬を手伝う。食事・睡眠・倒れた仲間の手当ては役割に関係なく先にする。退屈が限界になると、仕事より先に気晴らしをする。</p>`+
+    body.innerHTML=`<div style="font-size:13px">この季節の方針: <b>${policy().n}</b><span class="muted">。${policy().d}(季節の変わり目に選ぶ)</span></div>`+`<p class="muted" style="font-size:13px;margin:0">仕事の割り振りは「役割」で決める。入植者は役割の仕事を左から順に探し、見つかったものをする。どれもなければ運搬を手伝う。食事・睡眠・倒れた仲間の手当ては役割に関係なく先にする。退屈が限界になると、仕事より先に気晴らしをする。</p>`+
       (S.prisoners||[]).map(p=>`<div class="card"><h4><span>捕虜 ${esc(p.name)} <small>${UNITS[p.u].n}${p.hungry?' ・ 飢えている':''}</small></span></h4>
-      <div class="muted" style="font-size:12px">牢で毎日、見える蓄えの食料を1つ食べる(2日食べられないと死ぬ)。${p.kind==='native'?'先住民は仲間にならない。森へ返すと友好+15。':`${aliveCols().length>=20?'<span style="color:#f1b49b">入植者が上限(20人)のため、今は誘っても仲間にならない。</span>':''}誘い続けると、1日ごとに${Math.round(recruitChance(p)*100)}%で仲間になる(知識の高い者がいるほど上がる。入植者は20人まで)。解放すると友好+8。`}${ruled()&&p.kind!=='soldier'&&p.kind!=='native'?'看守に引き渡すと恩赦+3、友好−10。':''}${p.kind==='pirate'?'身代金は金貨2。':''}</div>
+      <div class="muted" style="font-size:13px">牢で毎日、見える蓄えの食料を1つ食べる(2日食べられないと死ぬ)。${p.kind==='native'?'先住民は仲間にならない。森へ返すと友好+15。':`${aliveCols().length>=20?'<span style="color:#f1b49b">入植者が上限(20人)のため、今は誘っても仲間にならない。</span>':''}誘い続けると、1日ごとに${Math.round(recruitChance(p)*100)}%で仲間になる(知識の高い者がいるほど上がる。入植者は20人まで)。解放すると友好+8。`}${ruled()&&p.kind!=='soldier'&&p.kind!=='native'?'看守に引き渡すと恩赦+3、友好−10。':''}${p.kind==='pirate'?'身代金は金貨2。':''}</div>
       <div class="row" style="gap:6px;flex-wrap:wrap">${p.kind!=='native'?`<button data-pa="recruit" data-p="${p.id}" class="${p.recruit?'on':''}">${p.recruit?'誘っている(やめる)':'仲間に誘う'}${aliveCols().length>=20?'(上限20人)':''}</button>`:''}<button data-pa="free" data-p="${p.id}">${p.kind==='native'?'森へ返す':'解放する'}</button>${ruled()&&p.kind!=='soldier'&&p.kind!=='native'?`<button data-pa="hand" data-p="${p.id}">看守に引き渡す</button>`:''}${p.kind==='pirate'?`<button data-pa="ransom" data-p="${p.id}">身代金を取る</button>`:''}</div></div>`).join('')+
       aliveCols().map(c=>{const mo=moodOf(c);const top=SK.slice().sort((a,b)=>c.sk[b]-c.sk[a]).slice(0,4);
       return`<div class="card${c===selected?' focus':''}" id="pc${c.id}"><h4><span>${esc(c.name)} <small>${esc(c.crime)} ・ 元${esc(c.prev)}${c.trait?' ・ '+c.trait:''}</small></span></h4>
       <div style="font-size:13px"><span class="muted">今</span> ${esc(jobDesc(c))}</div>
-      <div class="row"><label class="muted" for="role${c.id}" style="font-size:12px">役割</label><select id="role${c.id}" data-c="${c.id}">${roleOptions(c.role)}</select><button data-go="${c.id}" style="margin-left:auto">見に行く</button></div>
-      <div class="muted" style="font-size:11px">仕事の順: ${roleOrder(c.role)}</div>
+      <div class="row"><label class="muted" for="role${c.id}" style="font-size:13px">役割</label><select id="role${c.id}" data-c="${c.id}">${roleOptions(c.role)}</select><button data-go="${c.id}" style="margin-left:auto">見に行く</button></div>
+      <div class="muted" style="font-size:12px">仕事の順: ${roleOrder(c.role)}</div>
       <div class="kv"><span class="muted">気分 ${Math.round(mo.m)}</span><div class="bar"><i style="width:${mo.m}%;background:${mo.m<20?'var(--rust)':mo.m<35?'var(--susp)':'var(--pardon)'}"></i></div>
       <span class="muted">食事</span><div class="bar"><i style="width:${c.food}%;background:var(--parch)"></i></div><span class="muted">睡眠</span><div class="bar"><i style="width:${c.rest}%;background:#8fa0c8"></i></div><span class="muted">娯楽</span><div class="bar"><i style="width:${c.joy??60}%;background:#c9973a"></i></div>
       <span class="muted">希望 ${Math.round(c.hope)}</span><div class="bar"><i style="width:${c.hope}%;background:var(--pardon)"></i></div></div>
       <div class="chips">${top.map(s=>`<span class="chip ${c.pas[s]===2?'hot':''}">${SKN[s]} ${c.sk[s]}${c.pas[s]===2?' 情熱':c.pas[s]===1?' 意欲':''}</span>`).join('')}<span class="chip">問題: ${esc(c.bad)}</span>${illOf(c)?`<span class="chip hot">${illNote(c)}</span>`:''}${gearText(c)?`<span class="chip">${gearText(c)}</span>`:''}</div>
       ${mo.parts.length?`<div class="chips">${mo.parts.map(p=>`<span class="chip">${esc(p[0])} ${p[1]>0?'+':''}${p[1]}</span>`).join('')}</div>`:''}</div>`}).join('')+
-      (S.cols.filter(c=>c.away&&!c.onExped).length?`<p class="muted" style="font-size:12px;margin:0">いない者: ${S.cols.filter(c=>c.away&&!c.onExped).map(c=>`${esc(c.name)}(${c.dead?'死亡':c.taken?'連行':c.escaped?'脱走':''})`).join('、')}</p>`:'');
+      (S.cols.filter(c=>c.away&&!c.onExped).length?`<p class="muted" style="font-size:13px;margin:0">いない者: ${S.cols.filter(c=>c.away&&!c.onExped).map(c=>`${esc(c.name)}(${c.dead?'死亡':c.taken?'連行':c.escaped?'脱走':''})`).join('、')}</p>`:'');
     body.querySelectorAll('[data-pa]').forEach(b=>b.onclick=()=>{prisonerAct(+b.dataset.p,b.dataset.pa);renderSheet()});
     body.querySelectorAll('select[data-c]').forEach(s=>s.onchange=()=>{const c=S.cols.find(o=>o.id==s.dataset.c);setRole(c,s.value);s.blur();renderSheet()});
     body.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{const c=S.cols.find(o=>o.id==b.dataset.go);selected=c;if(!keepSheet())closeSheet();cam.x=c.x-openVw()/2;cam.y=c.y-cam.vh/2;clampCam();showInfo()});return}
   if(k==='res'){title.textContent='研究';const hasT=S.blds.some(b=>b.type==='rtable'&&b.built);
     const cats=[...new Set(RES.map(r=>r.cat))];
     body.innerHTML=(hasT?'':`<p style="margin:0;color:#f1b49b;font-size:13px">研究台がない。「建築」から研究台を建て、学者に研究させよう。</p>`)+cats.map(cat=>{const rs=RES.filter(r=>r.cat===cat);const routeCat=rs[0].route;if(routeCat&&S.route!==routeCat&&!(routeCat==='indep'&&S.earlyIndep))return`<div class="card"><h4><span>${cat}の系統</span><small>4年目の選択で開く</small></h4><div class="muted">？</div></div>`;
-      return`<div class="sec">${cat}</div>`+rs.map(r=>{const done=S.research.done.includes(r.id),cur=S.research.cur===r.id,p=Math.floor(S.research.prog[r.id]||0);return`<div class="card"><h4><span>${r.n}</span><small>${done?'完了':`${p} / ${r.cost}点`}</small></h4><div style="font-size:12px">${r.un}</div>${done?'':`<div class="bar"><i style="width:${Math.min(100,p/r.cost*100)}%;background:var(--parch)"></i></div><div class="row" style="gap:6px"><button data-r="${r.id}" class="${cur?'on':''}">${cur?'研究中':'これを研究する'}</button>${S.books>0?`<button data-book="${r.id}">技術書を使う</button>`:''}</div>`}</div>`}).join('')}).join('');
-    if(S.books>0)body.insertAdjacentHTML('afterbegin',`<div class="card"><h4><span>技術書 ${S.books}冊</span></h4><div style="font-size:12px">1冊で、選んだ項目の必要点の半分がすぐ進む。秋の船で完納すると、次の春に届く。</div></div>`);
+      return`<div class="sec">${cat}</div>`+rs.map(r=>{const done=S.research.done.includes(r.id),cur=S.research.cur===r.id,p=Math.floor(S.research.prog[r.id]||0);return`<div class="card"><h4><span>${r.n}</span><small>${done?'完了':`${p} / ${r.cost}点`}</small></h4><div style="font-size:13px">${r.un}</div>${done?'':`<div class="bar"><i style="width:${Math.min(100,p/r.cost*100)}%;background:var(--parch)"></i></div><div class="row" style="gap:6px"><button data-r="${r.id}" class="${cur?'on':''}">${cur?'研究中':'これを研究する'}</button>${S.books>0?`<button data-book="${r.id}">技術書を使う</button>`:''}</div>`}</div>`}).join('')}).join('');
+    if(S.books>0)body.insertAdjacentHTML('afterbegin',`<div class="card"><h4><span>技術書 ${S.books}冊</span></h4><div style="font-size:13px">1冊で、選んだ項目の必要点の半分がすぐ進む。秋の船で完納すると、次の春に届く。</div></div>`);
     body.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{S.research.cur=b.dataset.r;renderSheet()});
     body.querySelectorAll('[data-book]').forEach(b=>b.onclick=()=>{useBook(b.dataset.book);renderSheet()});return}
   if(k==='trib'){title.textContent=!ruled()?'蓄えと行動':'納め';const c=stockCount();const pv=payPreview();
     let head='';
-    if(S.route==='bandit')head=`<div class="card"><h4><span>遠征</span><small>${S.exped.length?'遠征中':''}</small></h4><div style="font-size:12px">戦える者を送り出し、2日半後に戻る。失敗すると1人が深手を負う。襲うたびに島が警戒し、成功率が下がる(10日ごとにやわらぐ)。</div><div class="row" style="flex-wrap:wrap">${Object.entries(EXPED).map(([k,T])=>`<button data-exto="${k}" class="${(S.exTo||'village')===k?'on':''}">${T.n}</button>`).join('')}</div><div class="muted" style="font-size:12px">${EXPED[S.exTo||'village'].d}</div><div class="row">${[2,3,4].map(n=>`<button data-ex="${n}" ${S.exped.length||expedTeam(n).length<n||aliveCols().filter(o=>!o.downed).length<=n?'disabled':''}>${n}人で出す<br><small>成功${Math.round(expedP(expedTeam(n),S.exTo||'village')*100)}%</small></button>`).join('')}</div></div>`;
-    else if(S.route==='indep'||S.earlyIndep)head=`<div class="card"><h4><span>独立</span><small>艦隊 ${fleetWhen()}</small></h4><div style="font-size:12px">もう納めはない。懲罰艦隊の上陸に備えて壁を築き、武器と防具を人数分そろえよう。兵は隠れた者も探し出し、囲いも破って入ってくる。壁の陰にいる相手には詰め寄ってくる。${S.fleetDone?'':`今の人数なら、来る兵はおよそ${Math.floor(fleetPts()/UNITS.soldier.cost)}人。`}</div></div>`;
+    if(S.route==='bandit')head=`<div class="card"><h4><span>遠征</span><small>${S.exped.length?'遠征中':''}</small></h4><div style="font-size:13px">戦える者を送り出し、2日半後に戻る。失敗すると1人が深手を負う。襲うたびに島が警戒し、成功率が下がる(10日ごとにやわらぐ)。</div><div class="row" style="flex-wrap:wrap">${Object.entries(EXPED).map(([k,T])=>`<button data-exto="${k}" class="${(S.exTo||'village')===k?'on':''}">${T.n}</button>`).join('')}</div><div class="muted" style="font-size:13px">${EXPED[S.exTo||'village'].d}</div><div class="row">${[2,3,4].map(n=>`<button data-ex="${n}" ${S.exped.length||expedTeam(n).length<n||aliveCols().filter(o=>!o.downed).length<=n?'disabled':''}>${n}人で出す<br><small>成功${Math.round(expedP(expedTeam(n),S.exTo||'village')*100)}%</small></button>`).join('')}</div></div>`;
+    else if(S.route==='indep'||S.earlyIndep)head=`<div class="card"><h4><span>独立</span><small>艦隊 ${fleetWhen()}</small></h4><div style="font-size:13px">もう納めはない。懲罰艦隊の上陸に備えて壁を築き、武器と防具を人数分そろえよう。兵は隠れた者も探し出し、囲いも破って入ってくる。壁の陰にいる相手には詰め寄ってくる。${S.fleetDone?'':`今の人数なら、来る兵はおよそ${Math.floor(fleetPts()/UNITS.soldier.cost)}人。`}</div></div>`;
     else head=`<div class="card"><h4><span>今年の納め</span><small>${S.trib.announced?`指定: ${ITEMS[S.trib.des].n}`:'春の船で告げられる'}</small></h4>
-      <div class="kv"><span class="muted">求められる量</span><span>${S.trib.amount}点</span>${S.trib.paid?`<span class="muted">今年の結果</span><span>${S.trib.res||'納めた'}(${S.trib.pct??'?'}%)。次は春の船で告げられる</span>`:`<span class="muted">今の見込み</span><span>${Math.round(pv.eff)}点(${S.trib.amount?Math.round(pv.eff/S.trib.amount*100):0}%)</span>`}<span class="muted">恩赦 / 疑い</span><span>${Math.round(S.pardon)} / ${Math.round(S.susp)}</span></div>
-      <div class="muted" style="font-size:12px">半分以上は指定の資源で。指定外は半分の点数。指定外の穀物・燻製・木材は冬越しの分を残して納める。指定の資源が穀物や木材のときも、下の印が付いていれば冬越し分を残す(外すと冬の備蓄分まで納めに回る)。秋の船は、納めのあとに残った見える蓄えのうち100点を超えた分の${Math.round((gov().req||0.2)*10)}割も持っていく(冬越しの分には手を付けない)。</div>
+      <div class="kv"><span class="muted">求められる量</span><span>${S.trib.amount}点</span>${S.trib.paid?`<span class="muted">今年の結果</span><span>${S.trib.res||'納めた'}(${S.trib.pct??'?'}%)。次は春の船で告げられる</span>`:`<span class="muted">今の見込み</span><span>${Math.floor(pv.eff+1e-6)}点(${S.trib.amount?Math.round(pv.eff/S.trib.amount*100):0}%)</span>`}<span class="muted">恩赦 / 疑い</span><span>${Math.round(S.pardon)} / ${Math.round(S.susp)}</span></div>
+      ${S.trib.announced&&!S.trib.paid?payRules(payTier(pv.eff))+payMoreBox():''}
       ${S.trib.announced&&!S.trib.paid?desReserveBox(false,'keepDesS'):''}
-      <div style="font-size:12px"><span class="muted">総督の性格</span> <b style="color:var(--parch)">${gov().n}</b> ・ ${gov().d}</div>
-      <div class="muted" style="font-size:12px">${tribNote()}</div>
-      <div class="muted" style="font-size:12px">${S.route==='pardon'?'恩赦の道: 5年目の秋に最後の大口の取り立てと査察。恩赦80以上・疑い50未満で全員恩赦、恩赦60以上(80未満)・疑い80未満で一部恩赦。':'4年目の春に島の行く末(恩赦・独立・山賊)を選ぶ。恩赦の道は5年目の秋に、恩赦80以上・疑い50未満で全員恩赦、恩赦60以上(80未満)・疑い80未満で一部恩赦。'}完納で恩赦+${gov().full||20}・疑い−10、わずかな不足(1割まで)で恩赦+10。</div></div>`;
+      <div style="font-size:13px"><span class="muted">総督の性格</span> <b style="color:var(--parch)">${gov().n}</b> ・ ${gov().d}</div>
+      ${det('rule','納めの細かい決まり',`半分以上は指定の資源で。指定外は半分の点数。指定外の穀物・燻製・木材は冬越しの分を残して納める。指定の資源が穀物や木材のときも、下の印が付いていれば冬越し分を残す(外すと冬の備蓄分まで納めに回る)。秋の船は、納めのあとに残った見える蓄えのうち100点を超えた分の${Math.round((gov().req||0.2)*10)}割も持っていく(冬越しの分には手を付けない)。<br><br>${tribNote()}<br><br>${S.route==='pardon'?'恩赦の道: 5年目の秋に最後の大口の取り立てと査察。恩赦80以上・疑い50未満で全員恩赦、恩赦60以上(80未満)・疑い80未満で一部恩赦。':'4年目の春に島の行く末(恩赦・独立・山賊)を選ぶ。恩赦の道は5年目の秋に、恩赦80以上・疑い50未満で全員恩赦、恩赦60以上(80未満)・疑い80未満で一部恩赦。'}完納で恩赦+${gov().full||20}・疑い−10、わずかな不足(1割まで)で恩赦+10。`)}</div>`;
     {const o=contrabandVis(),all=stockAll(),l=BANNED.filter(t=>o[t]>0).map(t=>ITEMS[t].n+o[t]),has=BANNED.some(t=>all[t]>0),mk=S.make,B=t=>S.blds.some(b=>b.type===t&&b.built);
       const opts=[[B('bench')&&S.research.done.includes('bow'),'bow','弓'],[B('bench')&&S.research.done.includes('gun'),'musket','マスケット銃'],[B('bench')&&S.research.done.includes('plate'),'plate','鉄の胸当て'],[B('bench')&&S.research.done.includes('vest'),'vest','木の胴当て'],[B('brew'),'ale','酒']].filter(e=>e[0]);
       if(has||opts.length)head+=`<div class="card"><h4><span>禁制品と防具</span><small>禁制: 酒・弓・銃・鉄の胸当て</small></h4>
         ${l.length&&watched()?`<div style="color:#f1b49b;font-size:13px">見える所にある: ${l.join('、')}。森に隠し場所を作れば運ばれる。</div>`:''}
-        <div class="muted" style="font-size:12px">見える所の禁制品は、季節ごとの看守の見回り(2割ほど)と、秋の船の検め、起きている看守のそばで運んだときに見つかり、没収と疑い(酒+5、弓+10、銃+20、鉄の胸当て+10)になる。木の胴当ては見つかっても咎められない。隠し場所の分は見つからず、戦いや狩りにはそのまま使える。看守の前で弓や銃を使うと疑い+5。</div>
-        ${opts.length?`<div class="chips">${opts.map(e=>`<label class="chip ${mk[e[1]]?'hot':''}" style="display:flex;gap:4px;align-items:center"><input type="checkbox" data-mk="${e[1]}" ${mk[e[1]]?'checked':''}>${e[2]}を作る</label>`).join('')}</div>`:''}${opts.length&&(ncT=-1,noCache())?'<div style="font-size:12px;color:#f1b49b;margin-top:4px">隠し場所がない間は、禁制品(酒・弓・銃・鉄の胸当て)を作らない。森に「隠し場所」を作ると作り始める。</div>':''}</div>`}
+        ${det('ban','見つかるとどうなるか',`見える所の禁制品は、季節ごとの看守の見回り(2割ほど)と、秋の船の検め、起きている看守のそばで運んだときに見つかり、没収と疑い(酒+5、弓+10、銃+20、鉄の胸当て+10)になる。木の胴当ては見つかっても咎められない。隠し場所の分は見つからず、戦いや狩りにはそのまま使える。看守の前で弓や銃を使うと疑い+5。`)}
+        ${opts.length?`<div class="chips">${opts.map(e=>`<label class="chip ${mk[e[1]]?'hot':''}" style="display:flex;gap:4px;align-items:center"><input type="checkbox" data-mk="${e[1]}" ${mk[e[1]]?'checked':''}>${e[2]}を作る</label>`).join('')}</div>`:''}${opts.length&&(ncT=-1,noCache())?'<div style="font-size:13px;color:#f1b49b;margin-top:4px">隠し場所がない間は、禁制品(酒・弓・銃・鉄の胸当て)を作らない。森に「隠し場所」を作ると作り始める。</div>':''}</div>`}
     if(ruled())head+=`<div class="card"><h4><span>看守の目</span><small>${isNight()?(guardEyes().length?'夜番が起きている':watched()?'看守は就寝中':'看守はいない'):watched()?'見回り中':'看守はいない'}</small></h4>
         <label class="row" style="gap:6px;align-items:center;font-size:13px"><input type="checkbox" id="nightHideS" ${S.nightHide!==false?'checked':''}>隠し事は看守の目を盗んでする</label>
-        <div class="muted" style="font-size:12px">隠し事 = 隠し場所へ運ぶ・禁制品を作る・船を造る。起きている看守(昼は8マス、夜は4マス先まで見える。建った壁や扉、岩の向こうは見えない)に見られると、3割5分で見咎められる(運んでいる禁制品は没収、隠し場所は次の季節に見つかりやすく(2倍)、作りかけは没収、船は怪しまれる)。印を付けておくと、看守の近くでは隠し事を始めず、看守が眠った夜に寝る前の夜なべでする(そのぶん寝不足になる)。看守は夜、倉庫の隣の詰所で眠るが、疑いが50以上だと毎晩1人が夜番に立つ。</div></div>`;
+        ${det('eye','隠し事と看守の目の決まり',`隠し事 = 隠し場所へ運ぶ・禁制品を作る・船を造る。起きている看守(昼は8マス、夜は4マス先まで見える。建った壁や扉、岩の向こうは見えない)に見られると、3割5分で見咎められる(運んでいる禁制品は没収、隠し場所は次の季節に見つかりやすく(2倍)、作りかけは没収、船は怪しまれる)。印を付けておくと、看守の近くでは隠し事を始めず、看守が眠った夜に寝る前の夜なべでする(そのぶん寝不足になる)。看守は夜、倉庫の隣の詰所で眠るが、疑いが50以上だと毎晩1人が夜番に立つ。`)}</div>`;
     {const sb=shipBld();if(sb){const n=aliveCols().length,need=n*3,have=stockAll().smoked;
-      head+=`<div class="card"><h4><span>船</span><small>${sb.built?'完成':`造りかけ ${shipPct(sb)}%`}</small></h4><div style="font-size:12px">${sb.built?`燻製${need}(1人3つ)を積めば出航できる。今ある燻製は${have}。`:`${Object.entries(BDEF.ship.cost).map(([t,n])=>`${ITEMS[t].n} ${Math.min(n,sb.del[t]||0)}/${n}`).join('、')}、作業${BDEF.ship.work}。資材がそろうと大工が組み上げる。`}${ruled()?`資材が運ばれ始めた船は、春と秋の船には必ず見つかり、焼かれて疑い+30。季節の始めの看守の見回りでも見つかることがある(1度目は怪しまれて疑い+10、2度目で焼かれる${S.shipWarned?'。<b>もう1度怪しまれている</b>':''})。秋の船が去ってから春の船が来るまでに造って出るのが安全。`:''}</div>${sb.built?`<div class="row"><button id="sailBtn" class="on" ${have<need?'disabled':''}>船を出す</button></div>`:''}</div>`}}
+      head+=`<div class="card"><h4><span>船</span><small>${sb.built?'完成':`造りかけ ${shipPct(sb)}%`}</small></h4><div style="font-size:13px">${sb.built?`燻製${need}(1人3つ)を積めば出航できる。今ある燻製は${have}。`:`${Object.entries(BDEF.ship.cost).map(([t,n])=>`${ITEMS[t].n} ${Math.min(n,sb.del[t]||0)}/${n}`).join('、')}、作業${BDEF.ship.work}。資材がそろうと大工が組み上げる。`}${ruled()?`資材が運ばれ始めた船は、春と秋の船には必ず見つかり、焼かれて疑い+30。季節の始めの看守の見回りでも見つかることがある(1度目は怪しまれて疑い+10、2度目で焼かれる${S.shipWarned?'。<b>もう1度怪しまれている</b>':''})。秋の船が去ってから春の船が来るまでに造って出るのが安全。`:''}</div>${sb.built?`<div class="row"><button id="sailBtn" class="on" ${have<need?'disabled':''}>船を出す</button></div>`:''}</div>`}}
     head+=`<div class="card"><h4><span>島の勢力</span><small>金貨 ${S.gold||0}</small></h4><div class="kv"><span class="muted">本国(総督府)</span><span>${ruled()?`恩赦 ${Math.round(S.pardon)} ・ 疑い ${Math.round(S.susp)}`:'敵対(もう従わない)'}</span>${Object.keys(FR_N).map(f=>`<span class="muted">${FR_N[f]}</span><span>${S.fr[f]}(${frLabel(S.fr[f])})</span>`).join('')}</div>
-      <div class="muted" style="font-size:12px">友好が低い勢力ほど襲撃に来る(0以上なら来ない。先住民は−50を下回ると来る)。密輸船との取引、逃亡者の扱い、先住民への贈り物で変わる。本国との関係は恩赦と疑いで表す。隣の流刑植民地は襲ってこないが、助けると物々交換や加勢が来て、険悪になると総督に告げ口をされる。金貨は秋の船で看守の買収に使える。</div></div>`;
-    body.innerHTML=head+`<table class="t"><tr><th>資源</th><th>見える</th><th>隠し</th><th>点</th>${!ruled()?'':'<th>納める</th>'}<th>隠す</th></tr>`+Object.keys(ITEMS).map(t=>{const tr=TRIB.includes(t);return`<tr><td>${ITEMS[t].n}${ITEMS[t].ban?' <small class="muted">禁制</small>':''}</td><td>${c.vis[t]}</td><td>${c.hid[t]}</td><td>${ITEMS[t].p||'—'}</td>${!ruled()?'':`<td>${tr?`<input type="checkbox" id="pay_${t}" data-pay="${t}" ${S.pay[t]||t===S.trib.des?'checked':''} ${t===S.trib.des?'disabled':''} aria-label="${ITEMS[t].n}を納める">`:''}</td>`}<td><input type="checkbox" id="hide_${t}" data-hide="${t}" ${S.hide[t]?'checked':''} aria-label="${ITEMS[t].n}を隠す"></td></tr>`}).join('')+`</table>
-      <p class="muted" style="font-size:12px;margin:0">「隠す」に印を付けた資源は、森の隠し場所へ運ばれる。隠し場所は季節ごとに5%(疑い50以上で10%)の確率で見つかり、没収と疑い+20になる。看守がいない間は見つからない。</p>`;
+      ${det('fr','友好と金貨の使い道',`友好が低い勢力ほど襲撃に来る(0以上なら来ない。先住民は−50を下回ると来る)。密輸船との取引、逃亡者の扱い、先住民への贈り物で変わる。本国との関係は恩赦と疑いで表す。隣の流刑植民地は襲ってこないが、助けると物々交換や加勢が来て、険悪になると総督に告げ口をされる。金貨は秋の船で看守の買収に使える。`)}</div>`;
+    body.innerHTML=head+`<table class="t"><tr><th>資源</th><th>見える</th><th>隠し</th><th>点</th>${!ruled()?'':'<th>納める</th>'}<th>隠す</th></tr>`+Object.keys(ITEMS).map(t=>{const tr=TRIB.includes(t);return`<tr><td>${ITEMS[t].n}${ITEMS[t].ban?' <small class="muted">禁制</small>':''}</td><td>${c.vis[t]}</td><td>${c.hid[t]}</td><td>${ITEMS[t].p||'—'}</td>${!ruled()?'':`<td>${tr?`<label class="ck"><input type="checkbox" id="pay_${t}" data-pay="${t}" ${S.pay[t]||t===S.trib.des?'checked':''} ${t===S.trib.des?'disabled':''} aria-label="${ITEMS[t].n}を納める"></label>`:''}</td>`}<td><label class="ck"><input type="checkbox" id="hide_${t}" data-hide="${t}" ${S.hide[t]?'checked':''} aria-label="${ITEMS[t].n}を隠す"></label></td></tr>`}).join('')+`</table>
+      <p class="muted" style="font-size:13px;margin:0">「隠す」に印を付けた資源は、森の隠し場所へ運ばれる。隠し場所は季節ごとに5%(疑い50以上で10%)の確率で見つかり、没収と疑い+20になる。看守がいない間は見つからない。</p>`;
+    body.querySelectorAll('details').forEach(d=>d.ontoggle=()=>{if(d.open)openDet.add(d.dataset.det);else openDet.delete(d.dataset.det)});
+    bindPayMore(body,renderSheet);
     {const kd=$('keepDesS');if(kd)kd.onchange=()=>{S.keepDes=kd.checked;renderSheet()}}
     {const nh=$('nightHideS');if(nh)nh.onchange=()=>{S.nightHide=nh.checked;renderSheet()}}
     body.querySelectorAll('[data-mk]').forEach(b=>b.onchange=()=>{S.make[b.dataset.mk]=b.checked;renderSheet()});
@@ -2668,34 +2771,35 @@ function renderSheet(){
     body.querySelectorAll('[data-exto]').forEach(b=>b.onclick=()=>{S.exTo=b.dataset.exto;renderSheet()});
     body.querySelectorAll('[data-ex]').forEach(b=>b.onclick=()=>{sendExpedition(+b.dataset.ex);renderSheet()});return}
   if(k==='save'){title.textContent='保存';const auto=readMeta(SAVE_KEY);
-    body.innerHTML=`<div class="card"><h4><span>自動保存</span></h4><div style="font-size:13px">${metaText(auto)}</div><div class="muted" style="font-size:12px">毎日の始まりと、アプリを閉じたり切り替えたりしたときに上書きされる。題名の「続きから」はここから始まる。</div></div>`+
-      `<div class="card"><h4><span>季節の始めの保存</span></h4><div class="muted" style="font-size:12px">季節が変わるたびに自動で残る。今の季節の始めと、1つ前の季節の始めからやり直せる。新しく始めると消える。</div>${SEASON_KEYS.map((k,q)=>{const m=readMeta(k);return`<div class="row" style="justify-content:space-between;gap:6px"><span style="font-size:13px">${q?'1つ前の季節':'今の季節'}: ${m?esc(m.label||'?'):'まだない'}</span>${m?`<button data-season="${q}">ここからやり直す</button>`:''}</div>`}).join('')}</div>`+
+    body.innerHTML=`<div class="card"><h4><span>自動保存</span></h4><div style="font-size:13px">${metaText(auto)}</div><div class="muted" style="font-size:13px">毎日の始まりと、アプリを閉じたり切り替えたりしたときに上書きされる。題名の「続きから」はここから始まる。</div></div>`+
+      `<div class="card"><h4><span>季節の始めの保存</span></h4><div class="muted" style="font-size:13px">季節が変わるたびに自動で残る。今の季節の始めと、1つ前の季節の始めからやり直せる。新しく始めると消える。</div>${SEASON_KEYS.map((k,q)=>{const m=readMeta(k);return`<div class="row" style="justify-content:space-between;gap:6px"><span style="font-size:13px">${q?'1つ前の季節':'今の季節'}: ${m?esc(m.label||'?'):'まだない'}</span>${m?`<button data-season="${q}">ここからやり直す</button>`:''}</div>`}).join('')}</div>`+
       Array.from({length:SLOTS},(_,q)=>{const n=q+1,m=readMeta(slotKey(n));return`<div class="card"><h4><span>保存枠 ${n}</span></h4><div style="font-size:13px">${metaText(m)}</div><div class="row" style="gap:6px"><button data-save="${n}" class="on">ここに保存</button>${m?`<button data-load="${n}">読み込む</button><button data-del="${n}" class="danger">消す</button>`:''}</div></div>`}).join('')+
-      `<p class="muted" style="font-size:12px;margin:0">保存はこの端末の中だけに残る。ブラウザのデータやアプリを消すと保存も消える。</p>`+RyuApp.card();RyuApp.bind(body);
+      `<p class="muted" style="font-size:13px;margin:0">保存はこの端末の中だけに残る。ブラウザのデータやアプリを消すと保存も消える。</p>`+RyuApp.card();RyuApp.bind(body);
     body.querySelectorAll('[data-save]').forEach(b=>b.onclick=()=>{const n=+b.dataset.save;const go=()=>{if(saveSlot(n))toast(`保存枠${n}に保存した`,'good');else toast('保存できなかった(容量が足りない可能性)','bad');renderSheet()};if(readMeta(slotKey(n)))showModal({title:`保存枠${n}を上書きしますか`,body:'<p>前の保存は消える。</p>',buttons:[{label:'上書きする',primary:true,fn:()=>{closeModal();go()}},{label:'やめる'}]});else go()});
     body.querySelectorAll('[data-season]').forEach(b=>b.onclick=()=>{const q=+b.dataset.season;showModal({title:'季節の始めからやり直しますか',body:'<p>今のゲームは、その季節の始めまで戻る。</p>',buttons:[{label:'やり直す',primary:true,fn:()=>{closeModal();resumeFrom(SEASON_KEYS[q],'季節の始めから再開した');if(q===1&&S)rewindSeasonSaves()}},{label:'やめる'}]})});
     body.querySelectorAll('[data-load]').forEach(b=>b.onclick=()=>{const n=+b.dataset.load;showModal({title:`保存枠${n}を読み込みますか`,body:'<p>今のゲームは、最後に保存したところまで戻る。</p>',buttons:[{label:'読み込む',primary:true,fn:()=>{closeModal();resumeFrom(slotKey(n),`保存枠${n}から再開した`)}},{label:'やめる'}]})});
     body.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{const n=+b.dataset.del;showModal({title:`保存枠${n}を消しますか`,body:'<p>消した保存は戻せない。</p>',buttons:[{label:'消す',primary:true,fn:()=>{try{localStorage.removeItem(slotKey(n));localStorage.removeItem(metaKey(slotKey(n)))}catch(e){}closeModal();renderSheet()}},{label:'やめる'}]})});
     return}
   if(k==='sound'){title.textContent='音';SND.panel(body);return}
-  if(k==='log'){title.textContent='記録';body.innerHTML=S.log.slice().reverse().slice(0,60).map(l=>{const d=dayOf(l.t);return`<div style="font-size:13px;border-bottom:1px solid var(--line);padding:4px 0"><span class="muted" style="font-size:11px">${yearOf(d)}年 ${SEASONS[seasonOf(d)]} ${d%SD+1}日</span><br>${esc(l.txt)}</div>`}).join('')+`<button id="newRun" class="danger" style="margin-top:8px">この周回をやめて題名に戻る</button>`;
+  if(k==='log'){title.textContent='記録';body.innerHTML=S.log.slice().reverse().slice(0,60).map(l=>{const d=dayOf(l.t);return`<div style="font-size:13px;border-bottom:1px solid var(--line);padding:4px 0"><span class="muted" style="font-size:12px">${yearOf(d)}年 ${SEASONS[seasonOf(d)]} ${d%SD+1}日</span><br>${esc(l.txt)}</div>`}).join('')+`<button id="newRun" class="danger" style="margin-top:8px">この周回をやめて題名に戻る</button>`;
     $('newRun').onclick=()=>{showModal({title:'題名に戻りますか',body:'<p>自動保存は残ります。題名から「続きから」で戻れます。</p>',buttons:[{label:'題名に戻る',primary:true,fn:()=>{closeModal();closeSheet();save();showTitle()}},{label:'やめる'}]})};return}
 }
 
 function sceneMarkup(scene){return scene?`<img class="sceneArt" src="assets/img/scenes/${scene}.png" alt="" aria-hidden="true" loading="lazy">`:''}
+let modalPaused=false; // 止めている間に開いた画面は、閉じても止めたままにする
 function showModal(o){
-  const box=$('modalBox');SND.modal(o,modalOpen);if(!modalOpen){prevSpeed=speed||prevSpeed||1;setSpeed(0)}modalOpen=true;
+  const box=$('modalBox');SND.modal(o,modalOpen);if(!modalOpen){modalPaused=speed===0&&!(autoJust&&!(S&&S.raidActive));prevSpeed=speed||prevSpeed||1;setSpeed(0)}modalOpen=true;
   // persist: 知らせるだけの画面(納めの通告・季節のまとめ・取り立ての結果)。閉じる前に読み込み直しても出し直す
-  if(S)S.pendInfo=o.persist?{eyebrow:o.eyebrow||'',title:o.title,scene:o.scene||null,body:o.body||'',btn:(o.buttons&&o.buttons[0]&&o.buttons[0].label)||'閉じる'}:null;
+  if(S)S.pendInfo=o.persist?{eyebrow:o.eyebrow||'',title:o.title,scene:o.scene||null,body:o.body||'',season:!!o.season,btn:(o.buttons&&o.buttons[0]&&o.buttons[0].label)||'閉じる'}:null;
   box.innerHTML=`<div id="modalScroll">${o.eyebrow?`<div class="eyebrow">${o.eyebrow}</div>`:''}${sceneMarkup(o.scene)}<h2>${o.title}</h2>${o.body||''}</div><div id="modalMore" hidden>↓ 下に続きがある</div><div id="modalBtns"></div>`;
-  const bb=box.querySelector('#modalBtns');
+  const bb=box.querySelector('#modalBtns');bb.classList.toggle('two',!!o.season);
   (o.buttons||[{label:'閉じる'}]).forEach(b=>{const el=document.createElement('button');if(b.primary)el.classList.add('on');el.innerHTML=`${esc(b.label)}${b.sub?`<small>${esc(b.sub)}</small>`:''}`;el.onclick=()=>{if(b.fn){b.fn()}if(!b.fn&&!b.keep)closeModal()};bb.appendChild(el)});
   $('modal').hidden=false;
   const sc=$('modalScroll');sc.onscroll=modalMore;sc.querySelectorAll('img').forEach(im=>im.addEventListener('load',modalMore));requestAnimationFrame(modalMore);
 }
 // 中身が枠より長いときは、下をぼかして「続きがある」を出す
 function modalMore(){const sc=$('modalScroll');if(!sc)return;const more=sc.scrollTop+sc.clientHeight<sc.scrollHeight-4;sc.classList.toggle('more',more);$('modalMore').hidden=!more}
-function closeModal(){$('modal').hidden=true;modalOpen=false;if(S){S.pendEvent=null;S.pendCol=null;if(S.pendInfo){S.pendInfo=null;save()}}setSpeed(prevSpeed||1)}
+function closeModal(){$('modal').hidden=true;modalOpen=false;if(S){S.pendEvent=null;S.pendCol=null;if(S.pendInfo){S.pendInfo=null;save()}}setSpeed(modalPaused?0:prevSpeed||1)}
 
 // ===== 序盤の案内 =====
 const GOALS=[
@@ -2706,11 +2810,27 @@ const GOALS=[
  {id:'stove',t:'料理台を置く',how:'「建築」→「作業台」→「料理台」を置く。穀物を料理すると、食事で気分が上がる。',tool:'build',sub:'stove',done:()=>S.blds.some(b=>b.type==='stove')},
  {id:'res',t:'研究を始める',how:'「建築」→「作業台」→「研究台」を置き、下のバーを右へ送って「研究」で項目を1つ選ぶ。',tool:()=>S.blds.some(b=>b.type==='rtable')?'res':'build',sub:'rtable',done:()=>S.blds.some(b=>b.type==='rtable')&&(S.research.cur||S.research.done.length)},
  {id:'mine',t:'石を掘る',how:'「採掘」を押し、灰色の岩をなぞって「決める」を押す。石は納めにも暖炉にも要る。',tool:'mine',done:()=>S.goals.mine||Object.keys(S.desigList).some(i=>S.desig[i]===D_MINE)},
- {id:'fire',t:'小屋に暖炉を置く',how:'「建築」→「家具」→「暖炉」(石5)を小屋の中に置く。冬の外は焚き火のそばでも寒く、暖炉のない部屋で眠ると凍えて肺の病にかかりやすい。暖炉は毎日木材を燃やす(冬は2)。',tool:'build',sub:'fire',done:()=>S.blds.some(b=>b.type==='fire'&&roomOf[idx(b.x,b.y)]&&fbOf(b.y)<=100)},
+ {id:'fire',t:'小屋に暖炉を置く',how:'「建築」→「家具」→「暖炉」(石5)を小屋の中に置く。冬の外は焚き火のそばでも寒く、暖炉のない部屋で眠ると凍えて肺の病にかかりやすい。暖炉は毎日木材を燃やす(冬は2)。',tool:'build',sub:'fire',done:()=>S.blds.some(b=>b.type==='fire'&&roomOf[idx(b.x,b.y)]&&fbOf(b.y)<=FT)},
  {id:'trib',t:'納めを確かめる',how:'「納め」を押し、秋の船に何を何点納めるかを見る。',tool:'trib',done:()=>S.goals.tribSeen},
 ];
 function goalDone(g){if(g.done)return!!g.done();const [a,b]=g.prog();return a>=b}
-function curGoal(){if(!S||S.goals.tutDone||S.route)return null;return GOALS.find(g=>!goalDone(g))||'end'}
+// 案内が終わったあとの目標。その時いちばん急ぐものを1つだけ出す
+function seasonGoal(){
+  if(S.over||!aliveCols().length)return null;
+  const n=aliveCols().length,sea=seasonOf(S.day),v=stockCount().vis,G=o=>Object.assign({season:1},o);
+  if(watched()&&Object.values(contrabandVis()).some(k=>k>0)&&!Array.prototype.includes.call(S.zone,Z_CACHE))
+    return G({id:'s_cache',t:'禁制品を隠す',tool:'cache',how:'禁制品(酒・弓・銃・鉄の胸当て)が見える所にある。「隠し場所」で森に区画を作ると運ばれる。置いたままだと、看守の見回りや船で見つかり、没収されて疑いが上がる。'});
+  if(ruled()&&S.trib.announced&&!S.trib.paid){const e=payPreview().eff;
+    if(payTier(e).k!=='good'){const o=payTier(e),m=payMore();return G({id:'s_trib',t:'秋の納めを貯める',prog:()=>[Math.floor(e+1e-6),S.trib.amount],how:`指定は${ITEMS[S.trib.des].n}(半分以上はこれで納める)。今のままだと「${o.n}」で、${o.t}。${m?m.txt+'(「納め」画面で選ぶ)。':''}`})}}
+  if(sea>0){const food=v.meal+v.grain+v.fish+v.smoked+v.meat,fn=n*(sea===3?2*(SD-S.day%SD):10),fires=S.blds.filter(b=>b.type==='fire'&&b.built).length,wn=Math.max(10,fires*(sea===3?2*(SD-S.day%SD):10)),warm=S.route==='bandit'||rooms.slice(1).some(r=>r.fire&&!r.guard);
+    const k=(food>=fn)+(v.wood>=wn)+(warm?1:0);
+    if(k<3)return G({id:'s_winter',t:sea===3?'冬を越す':'冬に備える',prog:()=>[k,3],how:`食料 ${food}/${fn} ・ 薪にする木材 ${v.wood}/${wn} ・ 火のある部屋 ${warm?'あり':'なし'}。冬は畑が育たず、暖炉は冬の間1日に木材2を燃やす。魚・肉は2日、料理は3日で腐る。穀物と燻製は腐らない。`})}
+  if(S.route==='bandit')return G({id:'s_bandit',t:'5年目の冬を越す',pn:'人数 ',prog:()=>[n,banditNeed()],how:'食料と鉄は「納め」画面から出す遠征で奪う。人数が足りないと散り散りになる。'});
+  if(S.route==='indep'||S.earlyIndep){const a=stockAll();return G({id:'s_indep',t:`${fleetWhen()}の懲罰艦隊に備える`,pn:'武器 ',prog:()=>[a.bow+a.musket,n],how:'工作台で弓や銃と防具を人数分そろえ、壁で守りを固める。弓は研究「狩猟弓」、銃は「火薬と銃」が要る。'})}
+  if(S.route==='pardon'&&S.pardon>=80&&S.susp<50)return G({id:'s_keep',t:'恩赦の条件を保つ',how:'恩赦80以上・疑い50未満を満たしている。5年目の秋の取り立てまで、納めを果たし疑いを上げない。'});
+  return G({id:'s_road',t:S.route==='pardon'?'恩赦80・疑い50未満を目指す':'4年目の春の選択に備える',pn:'恩赦 ',prog:()=>[Math.round(S.pardon),80],how:`${S.route==='pardon'?'5年目の秋に決まる。':'恩赦・独立・山賊の道から選ぶ。恩赦の道で全員が帰るには、5年目の秋に恩赦80以上・疑い50未満が要る。独立なら武器と壁、山賊なら人数と食料がものを言う。'}完納1回で恩赦+${gov().full||20}。疑いは今${Math.round(S.susp)}。`});
+}
+function curGoal(){if(!S)return null;if(S.goals.tutDone||S.route||S.earlyIndep)return seasonGoal();return GOALS.find(g=>!goalDone(g))||'end'}
 // 案内の文の「下の」「右へ送って」を、道具の並びに合わせる
 function howText(t){if(railQ.matches)t=t.replace('下の「伐採」','左の「伐採」');return $('tools').scrollWidth>$('tools').clientWidth+4?t:t.replace('下のバーを右へ送って','')}
 // 「木を切る」の案内で、今の画面に木が1本も見えないとき
@@ -2725,27 +2845,37 @@ function updateGoal(){
   if(!g){if(!box.hidden){box.hidden=true;goalKey='';refreshTools()}return}
   let key,html;
   if(g==='end'){key='end';html=`<div class="gh"><span class="ey">やること 完了</span><b>準備ができた</b><button id="gMin">${goalMin?'開く':'たたむ'}</button></div><div class="how">部屋をタップすると格付けが見える。テーブル・椅子・鉢植えや石の壁で寝室を豪華にすると気分が上がる。あとは秋の船までに、指定の資源を倉庫に貯める。冬の分の薪と食料は残しておく。襲撃が来たら「徴集」で戦う。家具の「賽子台」は退屈しのぎになり、「特別」の牢があれば倒した敵を捕虜にできる。酒・弓・銃は禁制品なので、森の隠し場所に置く。</div><div class="gfoot"><button id="gEnd" class="on">わかった</button></div>`}
-  else{const k=GOALS.indexOf(g)+1;const pr=g.prog?g.prog():null;const noTree=g.id==='chop'&&!treeInView();key=g.id+(pr?pr.join('/'):'')+goalMin+noTree;
-    html=`<div class="gh"><span class="ey">やること ${k}/${GOALS.length}</span><b>${g.t}${pr?` <small style="color:var(--muted);font-weight:400">${Math.min(pr[0],pr[1])}/${pr[1]}</small>`:''}</b>${noTree?'<button id="gTree">木のある所へ</button>':''}<button id="gMin">${goalMin?'開く':'たたむ'}</button></div><div class="how">${howText(g.how)}${noTree?' <span style="color:var(--parch)">今の画面には木がない。地図を動かすか「木のある所へ」を押す。</span>':''}</div>${pr?`<div class="gbar"><i style="width:${Math.min(100,pr[0]/pr[1]*100)}%"></i></div>`:''}`}
+  else{const k=GOALS.indexOf(g)+1;const pr=g.prog?g.prog():null;const noTree=g.id==='chop'&&!treeInView();key=g.id+(pr?pr.join('/'):'')+goalMin+noTree+(g.season?g.t+g.how:'');
+    html=`<div class="gh"><span class="ey">${g.season?'目標':`やること ${k}/${GOALS.length}`}</span><b>${g.t}${pr?` <small style="color:var(--muted);font-weight:400">${g.pn||''}${g.pn?pr[0]:Math.min(pr[0],pr[1])}/${pr[1]}</small>`:''}</b>${noTree?'<button id="gTree">木のある所へ</button>':''}${g.id==='s_cache'?'<button id="gForest">森へ</button>':''}<button id="gMin">${goalMin?'開く':'たたむ'}</button></div><div class="how">${howText(g.how)}${noTree?' <span style="color:var(--parch)">今の画面には木がない。地図を動かすか「木のある所へ」を押す。</span>':''}</div>${pr?`<div class="gbar"><i style="width:${Math.min(100,pr[0]/pr[1]*100)}%"></i></div>`:''}`}
   key+=goalMin+(railQ.matches?'r':'');if(key===goalKey&&!box.hidden)return;
   const gid=g==='end'?'end':g.id;const changed=goalId&&goalId!==gid;goalId=gid;
   goalKey=key;box.hidden=false;box.classList.toggle('min',goalMin);box.innerHTML=html;
   $('gMin').onclick=()=>{goalMin=!goalMin;goalKey='';updateGoal()};
-  const e=$('gEnd');if(e)e.onclick=()=>{S.goals.tutDone=1;updateGoal()};
+  const e=$('gEnd');if(e)e.onclick=()=>{S.goals.tutDone=1;goalMin=true;updateGoal()};
+  const gf=$('gForest');if(gf)gf.onclick=goForest;
   const gt=$('gTree');if(gt)gt.onclick=()=>{const t=nearestTree();if(t)centerOn(t[0],t[1]);updateGoal()};
-  if(changed&&g!=='end')toast(`できた。次は「${g.t}」`,'good');
+  if(changed&&g!=='end'&&!g.season)toast(`できた。次は「${g.t}」`,'good');
   refreshTools();
   if(changed||!goalScrolled){goalScrolled=true;const tb=$('t_'+goalTool());if(tb){const nav=$('tools');const l=tb.offsetLeft-nav.offsetLeft;if(l<nav.scrollLeft||l+tb.offsetWidth>nav.scrollLeft+nav.clientWidth)nav.scrollTo({left:Math.max(0,l-nav.clientWidth/2+tb.offsetWidth/2),behavior:'smooth'});if(tb.offsetTop<nav.scrollTop||tb.offsetTop+tb.offsetHeight>nav.scrollTop+nav.clientHeight)nav.scrollTo({top:Math.max(0,tb.offsetTop-nav.clientHeight/2),behavior:'smooth'})}}
 }
-function goalTool(){const g=curGoal();if(!g||g==='end')return null;return typeof g.tool==='function'?g.tool():g.tool}
+function goalTool(){const g=curGoal();if(!g||g==='end')return null;return typeof g.tool==='function'?g.tool():g.tool||null}
+// 襲撃中だけ出す帯。道具バーを送らなくても徴集でき、画面の外の敵へ地図を飛ばせる
+function raidFoes(){return S.enemies.filter(e=>!e.dead&&!e.downed&&!e.flee).concat(S.guards.filter(g=>g.hostile&&g.hp>0))}
+function nearestFoe(){const cs=aliveCols();if(!cs.length)return null;let best=null,bd=1e9;for(const e of raidFoes())for(const c of cs){const d=Math.hypot(e.x-c.x,e.y-c.y);if(d<bd){bd=d;best=e}}return best&&{e:best,d:Math.round(bd)}}
+function updateRaidBar(){
+  const n=S.raidActive?nearestFoe():null,on=!!n;$('raidBar').hidden=!on;$('topstack').classList.toggle('raid',on);if(!on)return;
+  $('raidText').innerHTML=`<b>襲撃</b> 敵${raidFoes().length}人・近い敵まで${n.d}マス`;
+  const dr=aliveCols().some(c=>c.drafted),b=$('raidDraft'),t=dr?'徴集を解く':'全員を徴集';if(b.textContent!==t)b.textContent=t;b.classList.toggle('on',dr)}
+$('raidDraft').onclick=()=>{onTool('draft');updateRaidBar()};
+$('raidSee').onclick=()=>{const n=nearestFoe();if(n)centerOn(Math.floor(n.e.x),Math.floor(n.e.y))};
 function hud(){
-  if(!S)return;updateGoal();const d=S.day;$('date').textContent=`${yearOf(d)}年目 ${SEASONS[seasonOf(d)]} ${d%SD+1}日`;
+  if(!S)return;updateGoal();updateRaidBar();if(tool==='build'&&buildType)buildHint();{const h=$('buildHave');if(h){const t=haveText();if(h.textContent!==t)h.textContent=t}}const d=S.day;$('date').textContent=`${yearOf(d)}年目 ${SEASONS[seasonOf(d)]} ${d%SD+1}日`;
   document.querySelector('#dayclock i').style.width=((S.t%DAY)/DAY*100)+'%';
   const c=stockCount();const pv=payPreview();
   if(!ruled()){$('gTrib').textContent='なし';$('bTrib').style.width='0%'}
   else if(S.trib.paid){$('gTrib').textContent=`${S.trib.res||'納めた'}${S.trib.res==='完納'?'':` ${S.trib.pct??''}%`}`;$('bTrib').style.width=Math.min(100,S.trib.pct??100)+'%'}
   else if(!S.trib.announced){$('gTrib').textContent='春に告知';$('bTrib').style.width='0%'}
-  else{$('gTrib').textContent=`${Math.round(pv.eff)} / ${S.trib.amount}`;$('bTrib').style.width=(S.trib.amount?Math.min(100,pv.eff/S.trib.amount*100):0)+'%'}
+  else{$('gTrib').textContent=`${Math.floor(pv.eff+1e-6)} / ${S.trib.amount}`;$('bTrib').style.width=(S.trib.amount?Math.min(100,pv.eff/S.trib.amount*100):0)+'%'}
   $('gPar').textContent=Math.round(S.pardon);$('bPar').style.width=S.pardon+'%';$('gSus').textContent=Math.round(S.susp);$('bSus').style.width=S.susp+'%';
   const dy=d%YD;let ship;
   if(S.route==='bandit')ship=`<b>山賊の道</b> ・ 5年目の冬を越す(${banditNeed()}人以上で)`;
@@ -2813,7 +2943,7 @@ function showIntro(){showModal({eyebrow:'1年目 春',title:'上陸',body:`<p>�
 
 // ===== ループ =====
 let last=performance.now(),acc=0,hudT=0;
-function frame(now){
+function frame(now){autoJust=false;
   const dt=Math.min(0.25,(now-last)/1000);last=now;
   if(S&&!S.over&&speed>0&&!modalOpen){acc+=dt*speed;let n=0;while(acc>=STEP&&n<40&&!modalOpen){sim(STEP);acc-=STEP;n++}if(n>=40)acc=0}
   edgeScroll(dt);for(const f of fx)f.t-=dt;fx=fx.filter(f=>f.t>0);
