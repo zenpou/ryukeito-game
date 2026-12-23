@@ -1,7 +1,7 @@
 // オフライン用の Service Worker。
 // このままでは動かない。tools/build.mjs が下の2行に、版の名前と「出力した全ファイルの一覧」を書き込む。
 // 一覧を手で書かないので、画像や音が増えても漏れない。1つでも変わると版が変わり、端末は新しい版を取りに来る。
-const BUILD = 'd8baa4b2';
+const BUILD = '159a5a00';
 const FILES = {
  "assets/img/buildings/barn.png": "9629e64af62183b3",
  "assets/img/buildings/bed.png": "72a89e79777a7355",
@@ -91,7 +91,7 @@ const FILES = {
  "icons/apple-touch-icon.png": "e25ebf0746a74557",
  "icons/icon-192.png": "bf29e7f51e9724b8",
  "icons/icon-512.png": "897580913089c938",
- "index.html": "06b276f804fc8b8f",
+ "index.html": "b6e0b4b5022b6b58",
  "manifest.webmanifest": "a97966f0798a7499",
  "pwa.js": "88823e71645d3b1b",
  "sound.js": "fd754bf130f61a37",
