@@ -1,7 +1,7 @@
 // オフライン用の Service Worker。
 // このままでは動かない。tools/build.mjs が下の2行に、版の名前と「出力した全ファイルの一覧」を書き込む。
 // 一覧を手で書かないので、画像や音が増えても漏れない。1つでも変わると版が変わり、端末は新しい版を取りに来る。
-const BUILD = 'cfe913fe';
+const BUILD = '655c7923';
 const FILES = {
  "assets/img/buildings/bed.png": "72a89e79777a7355",
  "assets/img/buildings/bench.png": "7434f3c7c7b6c79a",
@@ -12,6 +12,7 @@ const FILES = {
  "assets/img/buildings/door.png": "dc28c361f8265ce9",
  "assets/img/buildings/fire.png": "19837a7080e1ebd3",
  "assets/img/buildings/fire_out.png": "481d83c5cad1ec77",
+ "assets/img/buildings/grave.png": "5a5fe45e07452976",
  "assets/img/buildings/post.png": "97f94cb0cc725499",
  "assets/img/buildings/pot.png": "b0cd3e2f0d15a858",
  "assets/img/buildings/rtable.png": "817590989cab197d",
@@ -79,11 +80,11 @@ const FILES = {
  "assets/img/ui/ship.png": "99205c120e9b9645",
  "assets/img/ui/suspicion.png": "e33d17726bf8dfe8",
  "assets/img/ui/tribute.png": "844f269326725a74",
- "ground.js": "50a842a5dd976aef",
+ "ground.js": "27ba285983915899",
  "icons/apple-touch-icon.png": "e25ebf0746a74557",
  "icons/icon-192.png": "bf29e7f51e9724b8",
  "icons/icon-512.png": "897580913089c938",
- "index.html": "9077c1239207782e",
+ "index.html": "5111efd0e00b21e9",
  "manifest.webmanifest": "a97966f0798a7499",
  "pwa.js": "88823e71645d3b1b",
  "sound.js": "6008181d3a7b23b3",
