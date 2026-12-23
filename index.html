@@ -1,4 +1,4 @@
-<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="ryukeito-build" content="fa90f5e5"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>流刑島</title>
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="ryukeito-build" content="d8baa4b2"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>流刑島</title>
 <meta name="claude:search" content="流刑島は、スマホ・タブレット・PCで遊べるコロニー経営シミュレーションゲーム。流刑地の島で囚人たちに伐採・建築・畑・狩りを指示し、秋の船に納めを渡しながら5年を生き延び、恩赦・独立・山賊・船での脱出のどれかの結末を目指す。ドット絵の見下ろし地図と、下に並ぶ道具のボタンで操作する。コロニーシム、開拓シミュレーション。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1213,10 +1213,12 @@ function findWork(c,w){
       return null};
     if(smokedN<aliveCols().length*3){const j=smokeJob();if(j)return j}
     const fu=!CV_ONLY&&S.blds.find(b=>b.type==='smelter'&&b.built&&!reserved('cr'+b.id,c));
-    if(fu&&cnt.ore>=2){const src=findStack(c,'ore',false,2);if(src!=null&&tryTarget(c,'cr'+fu.id,src,false))return{k:'craft',key:'cr'+fu.id,b:fu.id,src,in:'ore',inN:2,out:'iron',outN:1,time:15,st:0,t:0}}
     // 工作台: 武器は入植者1人に1つまで作る。醸造樽: 冬の分の穀物を残して酒にする
     const all=stockAll(),nC=aliveCols().length,mk=noCache()?{vest:(S.make||{}).vest}:S.make||{}; // 隠し場所がない間は禁制品を作らない
     const wb=S.blds.find(b=>b.type==='bench'&&b.built&&!reserved('cr'+b.id,c)&&!eyesOn(c,b.x,b.y));
+    // 独立のあとは、鉄があるうちは銃と胸当てを先に作る(鉱石を全部溶かしてからでは艦隊に間に合わない)
+    const need=t=>mk[t]&&S.research.done.includes(t==='musket'?'gun':t)&&all[t]<nC,arms=(S.route==='indep'||S.earlyIndep)&&wb&&(need('musket')&&cnt.iron>=2||need('plate')&&cnt.iron>=3);
+    if(fu&&cnt.ore>=2&&!arms){const src=findStack(c,'ore',false,2);if(src!=null&&tryTarget(c,'cr'+fu.id,src,false))return{k:'craft',key:'cr'+fu.id,b:fu.id,src,in:'ore',inN:2,out:'iron',outN:1,time:15,st:0,t:0}}
     if(wb&&mk.musket&&S.research.done.includes('gun')&&cnt.iron>=2&&all.musket<nC){const src=findStack(c,'iron',false,2);if(src!=null&&tryTarget(c,'cr'+wb.id,src,false))return{k:'craft',key:'cr'+wb.id,b:wb.id,src,in:'iron',inN:2,out:'musket',outN:1,time:16,st:0,t:0}}
     if(wb&&mk.bow&&S.research.done.includes('bow')&&cnt.wood>=4&&all.bow<nC){const src=findStack(c,'wood',false,4);if(src!=null&&tryTarget(c,'cr'+wb.id,src,false))return{k:'craft',key:'cr'+wb.id,b:wb.id,src,in:'wood',inN:4,out:'bow',outN:1,time:10,st:0,t:0}}
     // 防具は武器のあと。木の胴当ては隠し事ではないので昼に堂々と作り、薪と建築のための木材を残す
@@ -2019,7 +2021,7 @@ function springLand(yr){
 // 懲罰艦隊の上陸(独立の道・早期独立)
 // 艦隊の規模。銃だけでは五分、木の胴当てで優勢、鉄の胸当てまでそろえばまず勝てる強さ(早期独立で5年目より前に来るときは少なめ)
 function fleetPts(){return aliveCols().length*FLEET*((S.fleetYear||5)<5?0.85:1)}
-const FLEET=115; // 入植者1人につき。兵は1人40点。案内どおり(銃・胴当て・鉄の胸当て)で半分から3分の2ほど勝てる規模
+const FLEET=100; // 入植者1人につき。兵は1人40点。案内どおり(銃・胴当て・鉄の胸当て)で8割ほど勝てる規模
 function launchFleet(){
   const pts=fleetPts(),first=Math.ceil(pts*.6/40)*40;S.fleetActive=true;const used=new Set(S.cols.map(c=>c.name));
   if(S.fr.colony>=50){const hn=[];for(let q=0;q<2;q++){const [hx,hy]=nearestPassable(31+q*2,yOfFb(28));const c=mkCol(hx,hy,used,S.crime);c.crime='第六島の囚人';c.sk.combat=Math.min(10,c.sk.combat+3);S.cols.push(c);autoRole(c);hn.push(c.name)}log(`隣の島から${hn.join('と')}が小舟で加勢に来た。`,'good')}
@@ -2228,7 +2230,7 @@ function lossTips(kind){
   const o=[],late=S.cols.filter(c=>c.dead&&S.day-(c.diedAt||0)<=SD*4),n=w=>late.filter(c=>(c.why||'').includes(w)).length;
   if(n('飢え'))o.push('冬は畑が育たない。秋のうちに、季節のまとめの「食料」を冬の分(6日より多く)まで貯める。足りないときは「入植者」で狩人を2人にする。');
   if(n('戦い')&&kind!=='crushed')o.push('襲撃が来たら、画面下の「徴集」で全員を集めて迎え撃つ。1人ずつ戦うと倒されていく。工作台で弓と木の胴当てを人数分そろえると、ずっと楽になる。');
-  if(kind==='crushed')o.push(S.fleetActive?'懲罰艦隊には、浜の側に並べた壁と、全員分の銃と胴当てがほしい。2度に分けて上陸するので、傷の浅いうちに先陣を退ける。':'秋の納めが7割を下回るか、疑いが80以上になると、次の春に懲罰隊が来る。武器がそろわないうちは、受け入れて立て直すほうがよい。');
+  if(kind==='crushed')o.push(S.fleetActive?'懲罰艦隊には、浜の側に並べた壁と、全員分の銃と鉄の胸当てがほしい。2度に分けて上陸するので、傷の浅いうちに先陣を退ける。':'秋の納めが7割を下回るか、疑いが80以上になると、次の春に懲罰隊が来る。武器がそろわないうちは、受け入れて立て直すほうがよい。');
   return o.slice(0,2)}
 function endGame(kind){
   if(S.over)return;S.over=true;save();
@@ -3504,9 +3506,14 @@ function roleLack(list){
   for(const [r,sk,k] of list||[]){const n=cs.length>=8?k:1;if(have(r)>=n)continue;const want=Object.fromEntries((list||[]).map(e=>[e[0],e[2]]));
     const base={'農夫':1,'木こり':1,'狩人':1,'石工':1,'学者':1};
     let pool=cs.filter(c=>c.role!==r&&(c.role==='何でも屋'||c.role==='見張り'||cnt[c.role]>Math.max(base[c.role]||0,want[c.role]||0)&&!(c.role==='農夫'&&cs.length<12)));
-    if(!pool.length&&r==='職人')pool=cs.filter(c=>c.role==='大工');if(!pool.length)continue;
+    if(!pool.length&&r==='職人')pool=cs.filter(c=>c.role==='大工');
+    // 独立のあとは納めがない。人が少なくて回せる者がいなければ、仕事の終わった役割から出す(3、4人の島で鉄が余ったまま、胸当ても壁もなしに艦隊を迎えていた)
+    if(!pool.length&&(S.route==='indep'||S.earlyIndep))for(const q of ['学者','医者','職人','石工','木こり']){if(q===r||q==='学者'&&!S.research.done.includes('plate')||(q==='石工'||q==='職人')&&!ironOk()||q==='職人'&&stockAll().plate<cs.length)continue;pool=cs.filter(c=>c.role===q);if(pool.length)break}
+    if(!pool.length)continue;
     const c=pool.sort((a,b)=>b.sk[sk]-a.sk[sk])[0];return{r,sk,n,c,have:cnt[r]||0}}
   return null}
+// 独立の支度に要る鉄(銃2・胸当て3)が、鉱石も数えて足りているか
+function ironOk(){const n=aliveCols().length,a=stockAll();return a.iron+Math.floor(a.ore/2)>=Math.max(0,n-a.musket)*2+Math.max(0,n-a.plate)*3}
 function roadRes(ids,by){
   const left=ids.filter(r=>!S.research.done.includes(r)),nx=left.includes(S.research.cur)?S.research.cur:left[0],r=nx&&RES.find(o=>o.id===nx),tb=bldOk('rtable');
   return{id:'res',rid:nx,t:nx?`「${r.n}」を研究する`:'研究を済ませる',by,pr:[ids.filter(r=>S.research.done.includes(r)).length,ids.length],roles:[['学者','research',1]],
@@ -3575,6 +3582,9 @@ function roadSteps(aim){
       L.push({id:'gun',t:'銃を人数分そろえる',by:fd-2,pr:[Math.min(n,a.musket),n],roles:[['職人','craft',2]],wait:true,tool:'people',how:'職人が工作台で鉄2から銃を1丁作る。銃が全員に渡らないと、艦隊にはまず勝てない。'});
       L.push({id:'plate',t:'鉄の胸当てをそろえる',by:fd-2,pr:[Math.min(n,a.plate),n],roles:[['職人','craft',2]],wait:true,tool:'people',how:'職人が工作台で鉄3から作る。銃が人数分できてからでよい。木の胴当ては傷を2割、鉄の胸当ては4割5分減らす。戦いの得意な者から着けるので、全員分に届かなくても作っただけ楽になる。'});
       const w=wallRow(),plan=S.blds.filter(b=>isWallType(b.type)&&!b.built).length;
+      const wn=w?w.n:0,wl=Math.max(0,(WALL_N-wn)*2-a.wood-S.blds.reduce((q,b)=>q+(isWallType(b.type)&&!b.built?b.del.wood||0:0),0)); // 壁に足りない木材
+      const chop=wl>0; // 木材が尽きた島では、置いた設計図のまま艦隊を迎えていた
+      if(chop&&wn<WALL_N)L.push({id:'wwood',t:'壁の木材を切り出す',by:fd-4,pr:[Math.min(WALL_N*2,WALL_N*2-wl),WALL_N*2],roles:[['木こり','chop',1]],tool:'chop',wait:desigN(D_CHOP)>=Math.ceil(wl/3),how:`浜の側の壁に木材${WALL_N*2}が要る。「伐採」で森の木をあと${Math.ceil(wl/3)}本なぞる。1本で3つ取れる。`});
       L.push({id:'wall',t:'浜の側に短い壁を建てる',by:fd-3,pr:[Math.min(WALL_N,w?w.n:0),WALL_N],roles:[['大工','build',1]],tool:'build',sub:'wall',wait:plan>=WALL_N,btn:['wall','置く場所へ'],how:`「建築」→「部屋」→「木の壁」で、倉庫と浜の間に横に${WALL_N}マス並べる(木材${WALL_N*2})。艦隊は南の浜から来る。壁のすぐ裏にいると弾が当たりにくい。長い壁に散らばると端から1人ずつ倒されるので、短い壁の裏に全員で固まる。`});
       const eve=!S.fleetDone&&(S.fleetActive||S.t>=(fd-1)*DAY+DAYLIGHT-5),set=aliveCols().filter(c=>!c.downed).every(c=>c.drafted);
       L.push({id:'stand',t:S.fleetActive?'艦隊を退ける':eve?'全員を壁の裏に並ばせる':'艦隊を待つ',by:S.fleetActive?S.day+1:fd,ok:!!S.fleetDone,wait:!eve||set,tool:eve?'draft':null,btn:eve&&!set?['line','徴集して壁の裏へ']:null,how:`艦隊は${fleetWhen()}の${S.fleetAutumn?4:2}日目の夜明けに南の浜へ着き、すぐ撃ってくる。<b>前の日の日暮れに</b>「徴集して壁の裏へ」を押し、並んで待つ(ここに出る)。来る兵はおよそ${Math.floor(fleetPts()/UNITS.soldier.cost)}人で、2度に分けて上がってくる。どちらも6割を倒せば退く。2度目は東か西の浜から回り込むので、間に「徴集を解く」で手当てをするか、向きを変えて待つ。それまで食料をため、けが人を治す。`});
