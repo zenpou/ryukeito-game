@@ -1,4 +1,4 @@
-<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="ryukeito-build" content="655c7923"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>流刑島</title>
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="ryukeito-build" content="79b89e79"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>流刑島</title>
 <meta name="claude:search" content="流刑島は、スマホ・タブレット・PCで遊べるコロニー経営シミュレーションゲーム。流刑地の島で囚人たちに伐採・建築・畑・狩りを指示し、秋の船に納めを渡しながら5年を生き延び、恩赦・独立・山賊・船での脱出のどれかの結末を目指す。ドット絵の見下ろし地図と、下に並ぶ道具のボタンで操作する。コロニーシム、開拓シミュレーション。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -23,7 +23,7 @@
   --display:"Shippori Mincho B1","Hiragino Mincho ProN","Yu Mincho",serif;
   color-scheme:dark;
 }
-html,body{height:100%;overscroll-behavior:none}
+html,body{height:100%;overscroll-behavior:none;touch-action:manipulation}
 body{margin:0;background:var(--ink);color:var(--fg);font-family:var(--ui);font-size:14px;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
 #app{position:relative;height:100%;max-width:520px;margin:0 auto;display:flex;flex-direction:column;background:var(--ink);border-inline:1px solid var(--line)}
 button{font:inherit;color:inherit;background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:6px 10px;cursor:pointer;touch-action:manipulation}
@@ -39,10 +39,10 @@ button:disabled{opacity:.4}
 #dayclock i{position:absolute;inset:0 auto 0 0;background:var(--parch)}
 #dayclock b{position:absolute;inset:0 0 0 66.6%;background:#2b3550}
 .speed{display:flex;gap:3px}
-.speed button{padding:4px 8px;min-width:34px;min-height:32px;font-variant-numeric:tabular-nums}
+.speed button{padding:4px 8px;min-width:40px;min-height:38px;font-variant-numeric:tabular-nums}
 @media(max-width:350px){
   #dayclock{min-width:20px}
-  .speed button{padding-inline:5px}
+  .speed button{padding-inline:5px;min-width:34px}
 }
 #gauges{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:6px;font-size:12px}
 .hudIcon{width:16px;height:16px;object-fit:contain;vertical-align:-4px;margin-right:2px;filter:saturate(.72)}
@@ -68,8 +68,8 @@ button:disabled{opacity:.4}
 #topstack #toasts{position:static}
 /* 島の全体図: 右上。押すと開閉し、図をタップ・なぞるとその場所へ地図が飛ぶ */
 #miniWrap{position:absolute;right:8px;top:8px;z-index:3;display:flex;flex-direction:column;align-items:flex-end;gap:4px}
-#miniBtn{min-height:32px;padding:4px 8px;font-size:12px;background:rgba(18,21,24,.9)}
-#sndBtn{min-height:32px;padding:4px 8px;line-height:0;background:rgba(18,21,24,.9)}
+#miniBtn{min-height:38px;padding:4px 10px;font-size:12px;background:rgba(18,21,24,.9)}
+#sndBtn{min-height:38px;min-width:44px;padding:4px 8px;line-height:0;background:rgba(18,21,24,.9)}
 #titleSnd{position:absolute;right:max(12px,env(safe-area-inset-right,0px));top:max(12px,env(safe-area-inset-top,0px));display:flex;align-items:center;gap:4px;background:#fff8e9;color:#37483e;border-color:#c4b79a;font-size:12px;padding:6px 10px}
 .sndRow{display:flex;flex-direction:column;gap:2px;font-size:13px;margin-top:6px}
 .sndRow span{display:flex;justify-content:space-between}
@@ -83,8 +83,11 @@ button:disabled{opacity:.4}
 #goal .gh .ey{font-size:11px;letter-spacing:.12em;color:var(--rust)}
 #goal .gh b{flex:1;font-size:14px;color:var(--parch)}
 #goal button{pointer-events:auto}
-#goal .gh button{padding:2px 10px;font-size:12px;min-height:32px;white-space:nowrap}
-@media(max-width:350px){#goal .gh{flex-wrap:wrap}#goal .gh .ey{white-space:nowrap}#goal .gh b{min-width:5em}} /* 題を1字ずつ折らず、ボタンを次の段へ */
+#goal .gh button{padding:2px 12px;font-size:13px;min-height:36px;white-space:nowrap}
+/* 札のボタンは、見た目より上下左右に4px広く押せる */
+#goal button{position:relative}
+#goal button::after{content:"";position:absolute;inset:-4px}
+@media(max-width:350px),(max-width:559px) and (orientation:portrait){#goal .gh{flex-wrap:wrap}#goal .gh .ey{white-space:nowrap}#goal .gh b{min-width:5em}} /* 題を1字ずつ折らず、ボタンを次の段へ */
 #goal .gfoot button{padding:4px 14px;font-size:13px;min-height:36px}
 #goal .how{color:var(--muted);margin-top:3px}
 #goal .gbar{height:3px;background:rgba(255,255,255,.08);border-radius:2px;margin-top:5px;overflow:hidden}
@@ -93,11 +96,11 @@ button:disabled{opacity:.4}
 #goal .groad{display:flex;align-items:center;gap:8px;margin-top:5px;padding-top:5px;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}
 #goal .groad span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
 #goal.min .groad{margin-top:3px;padding-top:3px}
-#goal.min .groad span{white-space:nowrap}
+#goal.min .groad span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-height:1.35} /* 期限まで読めるよう、ボタンの高さの中で2行まで出す */
 #goal .groad button.on{background:var(--parch);color:var(--ink)}
 #goal .groad small{white-space:nowrap}
 #goal .groad b{color:var(--parch);font-weight:600}
-#goal .groad button{padding:2px 10px;font-size:12px;min-height:32px;white-space:nowrap}
+#goal .groad button{padding:2px 10px;font-size:13px;min-height:36px;white-space:nowrap}
 .aims{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .aims button{text-align:left;display:flex;flex-direction:column;gap:3px;justify-content:flex-start}
 .aims small{font-size:12px;line-height:1.4;font-weight:400}
@@ -113,7 +116,7 @@ button:disabled{opacity:.4}
 #dock>*{pointer-events:auto}
 #planBar{display:flex;gap:8px;align-items:center;background:rgba(18,21,24,.92);border:1px solid #6b5a2e;border-radius:6px;padding:6px 8px;font-size:13px}
 #planBar span{flex:1;min-width:0;line-height:1.35}
-#planBar small{display:block;color:var(--muted);font-size:11px}
+#planBar small{display:block;color:var(--muted);font-size:12px}
 #undoBtn{display:flex;align-items:center;gap:4px;font-size:15px;font-weight:600;padding:9px 14px;min-height:44px}
 #undoBtn svg{width:20px;height:20px}
 #planClear{min-width:44px;min-height:44px;font-size:16px}
@@ -121,7 +124,7 @@ button:disabled{opacity:.4}
 #planGo:disabled{background:var(--panel2);color:var(--muted);border-color:var(--line)}
 #hint{display:flex;gap:8px;align-items:center;background:rgba(18,21,24,.92);border:1px solid var(--line);border-radius:6px;padding:6px 8px;font-size:13px}
 #hint span{flex:1;min-width:0;line-height:1.35}
-#hint small{display:block;color:var(--muted);font-size:11px}
+#hint small{display:block;color:var(--muted);font-size:12px}
 #hint .ng{color:#f1b49b}
 #hintGo,#hintOk,#hintDone{min-height:40px;flex:none}
 #hintOk{background:var(--parch);color:var(--ink);border-color:var(--parch);font-weight:600}
@@ -131,11 +134,13 @@ button:disabled{opacity:.4}
 .bopt{position:relative;padding-left:52px!important;min-height:56px}
 .bopt img{position:absolute;left:8px;top:8px;width:36px;height:36px;object-fit:contain}
 .bopt.cur{border-color:var(--parch)}
-#info{position:absolute;left:8px;right:8px;bottom:8px;background:rgba(18,21,24,.95);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:13px;line-height:1.5}
+#info{z-index:4;position:absolute;left:8px;right:8px;bottom:8px;background:rgba(18,21,24,.95);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:13px;line-height:1.5}
 #info h3{margin:0 0 2px;font-family:var(--display);font-size:16px}
+#info .kv{align-items:baseline}
 #info .nowLine{margin:2px 0 4px;padding:5px 8px;background:var(--panel2);border-left:3px solid var(--parch);border-radius:4px;font-size:14px}
 #info .nowLine b{color:var(--parch);font-weight:700}
-#info select{font-size:13px;padding:3px 4px}
+#info select{padding:3px 4px;min-height:36px}
+#info button{min-height:40px;min-width:44px;flex:none}
 #tools{display:flex;gap:5px;overflow-x:auto;padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));background:var(--panel);border-top:1px solid var(--line);scrollbar-width:none}
 #tools::-webkit-scrollbar{display:none}
 #tools button{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:1px;padding:5px 8px;min-width:50px;font-size:12px}
@@ -145,7 +150,7 @@ button:disabled{opacity:.4}
 #sheet{position:absolute;inset:auto 0 0 0;max-height:72%;display:flex;flex-direction:column;background:var(--panel);border-top:1px solid var(--line);border-radius:12px 12px 0 0;box-shadow:0 -8px 30px rgba(0,0,0,.5);z-index:5}
 #sheet header{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-bottom:1px solid var(--line)}
 #sheet h2{margin:0;font-family:var(--display);font-size:18px}
-#sheetBody{overflow-y:auto;padding:10px 14px 16px;display:flex;flex-direction:column;gap:10px}
+#sheetBody{line-height:1.5;overflow-y:auto;padding:10px 14px 16px;display:flex;flex-direction:column;gap:10px}
 .card{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:9px 10px;display:flex;flex-direction:column;gap:5px}
 .card.focus{border-color:var(--parch);box-shadow:inset 3px 0 0 var(--parch)}
 .card h4{margin:0;font-size:15px;display:flex;justify-content:space-between;gap:8px}
@@ -154,9 +159,9 @@ button:disabled{opacity:.4}
 .kv{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;font-size:13px}
 .kv .bar{align-self:center}
 .chips{display:flex;flex-wrap:wrap;gap:4px}
-.chip{font-size:12px;padding:2px 6px;border:1px solid var(--line);border-radius:10px;color:var(--muted)}
+.chip{display:inline-block;font-size:12px;padding:2px 6px;border:1px solid var(--line);border-radius:10px;color:var(--muted)}
 .chip.hot{border-color:var(--parch);color:var(--parch)}
-select{font:inherit;color:var(--fg);background:var(--ink);border:1px solid var(--line);border-radius:6px;padding:4px 6px}
+select{font:inherit;font-size:16px;/* 16px未満だと、iPhoneは選ぶときに画面を拡大してしまう */color:var(--fg);background:var(--ink);border:1px solid var(--line);border-radius:6px;padding:4px 6px}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .bopt{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:8px 10px}
 .bopt small{color:var(--muted);font-size:12px}
@@ -176,8 +181,24 @@ table.t th{color:var(--muted);font-weight:400}
 #titleScene,.sceneArt,.toastArt,.hudIcon,.toolIcon{image-rendering:pixelated}
 #modalBox .sceneArt{display:block;width:100%;max-height:22vh;flex:none;object-fit:cover;object-position:center;border:1px solid var(--line);border-radius:6px;box-shadow:0 5px 18px rgba(0,0,0,.26);background:#20252a}
 #modalBtns{flex:0 0 auto;display:flex;flex-direction:column;gap:6px;max-height:46vh;overflow-y:auto}
-#modalBtns button{padding:10px 12px;text-align:left}
-#modalBtns button small{display:block;color:var(--muted);font-size:11px}
+#modalBtns button{flex:none;padding:10px 12px;text-align:left}
+#modalBtns button small{display:block;color:var(--muted);font-size:12px;line-height:1.45}
+#modalBtns.more{-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(to bottom,#000 calc(100% - 28px),transparent)}
+/* 答えが2つ以上あって入りきらないとき: 文と答えをひと続きに流し、文を読んでから答えに着くようにする */
+#modalBox.multi .sceneArt{max-height:15vh}
+#modalBox.flow{overflow-y:auto}
+#modalBox.flow>*{flex:none}
+#modalBox.flow #modalScroll{overflow:visible}
+#modalBox.flow #modalScroll.more{-webkit-mask-image:none;mask-image:none}
+#modalBox.flow #modalBtns{max-height:none;overflow:visible}
+#modalBox.flow #modalMore{position:sticky;bottom:-16px;margin:-6px -16px;padding:7px 0 10px;background:var(--panel);border-top:1px solid var(--line);font-size:13px;z-index:1}
+@media (max-width:559px) and (orientation:portrait){
+  #modalBox{max-height:100%}
+  /* 季節の方針は5つあるので2列に並べる */
+  #modalBtns.two{display:grid;grid-template-columns:1fr 1fr}
+  #modalBtns.two button{padding:8px 10px}
+  #modalBtns.two button:last-child{grid-column:1 / -1}
+}
 #modalBtns button.on small{color:#3a3128}
 /* 納めた割合と結果の表。今の見込みの行を明るくする */
 .tiers{display:flex;flex-direction:column;gap:2px;font-size:13px;line-height:1.4}
@@ -191,11 +212,15 @@ table.t th{color:var(--muted);font-weight:400}
 .payMore span{flex:1}
 .payMore button{flex:none;min-height:36px;background:var(--parch);color:var(--ink);border-color:var(--parch)}
 table.t small{font-size:12px}
-details summary{cursor:pointer;font-size:13px;color:var(--parch);padding:6px 0}
+details summary{cursor:pointer;font-size:13px;color:var(--parch);padding:10px 0}
 details>div{font-size:13px;line-height:1.55}
 #sheetBody button,#sheetBody select,#sheetClose{min-height:36px}
 #sheetBody input[type=checkbox],#modalBox input[type=checkbox]{width:20px;height:20px;margin:0;flex:none}
-.ck{display:inline-flex;align-items:center;min-width:44px;min-height:34px;cursor:pointer}
+.ck{display:inline-flex;align-items:center;min-width:44px;min-height:40px;cursor:pointer}
+/* 自動で止まったときの帯。親指の届く上の角まで戻らずに、元の速さで再開できる */
+#resumeBar{pointer-events:auto;display:flex;align-items:center;gap:8px;background:rgba(18,21,24,.94);border:1px solid var(--parch);border-radius:6px;padding:5px 5px 5px 10px;font-size:13px}
+#resumeBar span{flex:1;min-width:0}
+#resumeBar button{min-height:40px;padding:4px 14px;background:var(--parch);color:var(--ink);border-color:var(--parch);font-weight:600;white-space:nowrap}
 /* 襲撃中の帯 */
 #raidBar{pointer-events:auto;display:flex;flex-wrap:wrap;align-items:center;gap:6px;background:rgba(40,18,14,.95);border:1px solid var(--rust);border-radius:6px;padding:7px 10px;font-size:13px}
 #raidBar span{flex:1 1 100%}
@@ -292,21 +317,29 @@ details>div{font-size:13px;line-height:1.55}
   #tools button{min-width:58px}
   #tools .sep{grid-column:1 / -1;height:1px;margin:0}
 }
+@media (max-width:799px) and (max-height:500px) and (min-width:560px) and (orientation:landscape){
+  #gauges{grid-column:2 / -1}
+  /* 小さいスマホの横: 季節の方針5つを2列にして、送らずに全部見せる */
+  #modalBox.multi:has(#modalBtns.two){grid-template-columns:minmax(0,1fr) minmax(0,1.6fr)!important}
+  #modalBox.multi #modalBtns.two{display:grid;grid-template-columns:1fr 1fr;align-content:start}
+  #modalBox.multi #modalBtns.two button:last-child{grid-column:1 / -1}
+}
 /* スマホ横: 縦が足りないので、札は小さめに、人の情報は右へ */
 @media (max-height:500px) and (min-width:560px) and (orientation:landscape){
   #app{--panelW:340px}
-  /* 上の帯は1段のまま、暦の欄を詰めて納めの値と船の行を切らさない */
+  /* 上の帯は1段のまま(幅800px未満では船の行だけ下の段)、暦の欄を詰めて納めの値と船の行を切らさない */
   #hud{grid-template-columns:auto minmax(0,1.2fr) minmax(0,1fr);column-gap:10px}
   #date{font-size:15px}
   #dayclock{flex:none;width:28px;min-width:0}
-  .speed button{min-width:30px;padding:3px 5px}
-  #gauges{grid-template-columns:1.5fr 1fr 1fr;gap:4px}
-  #ship .hudIcon{display:none}
+  .speed button{min-width:36px;min-height:36px;padding:3px 5px}
+  #gauges{grid-template-columns:minmax(max-content,1.5fr) minmax(max-content,1fr) minmax(max-content,1fr);gap:8px}
+  #hud .hudIcon{display:none}
   #tools{padding-block:5px}
   #tools .sep{display:none}
   #tools button{min-width:54px;padding:4px 2px;font-size:11px}
   #topstack{width:300px}
   #goal{padding:5px 8px;font-size:12px}
+  #app.sheetOpen #miniWrap{display:none} /* 板を開いている間は、「やること」の札に重なるので引っ込める */
   #info{left:auto;right:calc(8px + var(--safeR));width:340px;max-height:calc(100% - 16px);box-sizing:border-box;overflow-y:auto}
   #stage:has(#hint:not([hidden])) #info{top:8px;bottom:auto;max-height:calc(100% - 80px)}
   /* 建築中の「戻す」と案内は横に並べて1段にする(地図の下をふさがない) */
@@ -322,9 +355,16 @@ details>div{font-size:13px;line-height:1.55}
   #modalBox{max-width:560px;max-height:100%;padding:12px 16px;gap:8px}
   #modalBox .sceneArt{max-height:24vh}
   #modalBtns{max-height:58vh}
-  #modalBtns.two{display:grid;grid-template-columns:1fr 1fr;gap:5px}
-  #modalBtns.two button{padding:5px 9px;line-height:1.35}
-  #modalBtns.two button:last-child{grid-column:1 / -1}
+  /* 答えが2つ以上ある画面は、左に文、右に答えを並べる(縦に積むと文が1行も見えない) */
+  #modalBox.multi{max-width:800px;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;gap:6px 16px}
+  #modalBox.multi #modalScroll{grid-area:1 / 1;gap:7px}
+  #modalBox.multi #modalMore{grid-area:2 / 1;margin:0}
+  #modalBox.multi #modalBtns{grid-area:1 / 2 / 3 / 3;max-height:none;min-height:0;align-self:stretch;gap:5px}
+  #modalBox.multi #modalBtns button{padding:6px 10px;line-height:1.35;min-height:44px}
+  #modalBox.multi .sceneArt{max-height:18vh}
+  #modalBox.multi h2{font-size:19px}
+  #app.sheetOpen #dock{display:none} /* 板の横に押しつぶされて地図をふさぐだけになるので、閉じるまで出さない */
+  #info>.row:last-child{position:sticky;bottom:-8px;margin-bottom:-8px;padding-bottom:8px;background:var(--ink)}
   #title{padding-block:14px}
 }
 /* ===== 端末の余白 =====
@@ -368,7 +408,7 @@ details>div{font-size:13px;line-height:1.55}
   </div>
   <div id="stage">
     <canvas id="cv"></canvas>
-    <div id="topstack"><div id="raidBar" hidden><span id="raidText"></span><button id="raidDraft" class="danger">全員を徴集</button><button id="raidLine" hidden>壁の裏へ</button><button id="raidSee">敵を見る</button></div><div id="goal" hidden></div><div id="toasts"></div></div>
+    <div id="topstack"><div id="raidBar" hidden><span id="raidText"></span><button id="raidDraft" class="danger">全員を徴集</button><button id="raidLine" hidden>壁の裏へ</button><button id="raidSee">敵を見る</button></div><div id="resumeBar" hidden><span>自動で止めた</span><button id="resumeBtn">▶ 再開</button></div><div id="goal" hidden></div><div id="toasts"></div></div>
     <div id="dock"><div id="planBar" hidden><button id="undoBtn" aria-label="元に戻す"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/></svg><b id="undoLabel">戻す</b></button><span id="planText"></span><button id="planClear" aria-label="予定を全部やめる">✕</button><button id="planGo">着工</button></div><div id="hint" hidden><span id="hintText"></span><button id="hintGo" hidden>森へ</button><button id="hintOk" hidden>ここに置く</button><button id="hintDone">完了</button></div></div>
     <div id="info" hidden></div>
     <div id="miniWrap"><button id="miniBtn" aria-expanded="false">全体図</button><canvas id="mini" width="128" height="192" hidden aria-label="島の全体図。タップした場所へ地図が動く"></canvas><button id="sndBtn" data-snd="map"></button></div>
@@ -1745,7 +1785,7 @@ function seasonSummary(){
     <span class="muted">隠し場所</span><span>${tribPts(c.hid)}点</span>
     <span class="muted">食料・木材</span><span>約${foodDays(c.vis)}日分 ・ 木材${c.vis.wood}</span>
     <span class="muted">恩赦・疑い</span><span>${Math.round(S.pardon)} ・ ${Math.round(S.susp)}</span>${roadLine()}</div>
-    ${ev.length?`<div class="sec">この季節の出来事</div><div style="font-size:13px">${ev.map(e=>`<div>・${esc(e)}</div>`).join('')}</div>`:''}
+    ${ev.length?`<details${compactQ.matches&&!railQ.matches?'':' open'}><summary>この季節の出来事 ${ev.length}件</summary><div>${ev.map(e=>`<div>・${esc(e)}</div>`).join('')}</div></details>`:''}
     <div class="sec">次の季節</div><p>${fc}</p><p class="muted" style="font-size:13px">次の季節の方針を1つ選ぶ。効くのはその季節の間だけ。</p>`,persist:true,season:true,buttons:policyBtns()});
 }
 function tribFormula(){
@@ -2051,12 +2091,19 @@ function pickEvent(sea,avoid=[]){
   for(const e of w)if(avoid.includes(e[0]))e[1]=0;
   let tot=0;for(const e of w)tot+=e[1];if(!tot)return'wreck';let r=rnd()*tot;for(const e of w){r-=e[1];if(r<=0)return e[0]}return 'wreck';
 }
+// 答えを選ぶ出来事の画面が、季節のまとめや船の画面のすぐ前(半日以内)に重なるなら、その画面の半日あとへ回す(続けて何度も止めない)
+let closedT=-1e9; // 最後に画面を閉じた時刻(保存しない)
+function quietShift(k){
+  if(!PEV[k]&&!['pirate','native','runaway','colony'].includes(k))return 0;
+  if(S.t>=closedT&&S.t-closedT<DAY*.5)return closedT+DAY*.5; // 前の画面を閉じてから半日はあける
+  const d=S.day+1,y=d%YD,at=d*DAY;if(at-S.t>=DAY*.5||!(d%SD===0||ruled()&&(y===1||y===13)))return 0;return at+DAY*.5}
 function updateEvents(){
   if(S.guardWipe==='new'&&!modalOpen&&!S.raidActive&&!S.over){if(!ruled()){S.guardWipe=null;return}S.guardWipe='asked';S.pendEvent='guardwipe';fireEvent('guardwipe');return}
   if(S.storm&&S.t>=S.storm.until)stormEnd();
   if(!modalOpen&&!S.over&&mournDue()){S.pendEvent='mourn';fireMourn();return}
   if(modalOpen||!S.evq||!S.evq.length||S.raidActive||S.over)return;
   if(S.t<S.evq[0].at)return;
+  {const at=quietShift(S.evq[0].k);if(at){S.evq[0].at=at;S.evq.sort((a,b)=>a.at-b.at);return}}
   // 密輸船は夜の入り江に来る(看守が眠っていれば取引を知られない)
   // 日が落ちた直後は看守がまだ寝床へ歩いているので、夜番のほかが寝つくまで少し待つ(待つのは15秒まで)
   if(S.evq[0].k==='pirate'&&S.route!=='bandit'){if(!isNight())return;const nw=nightWatcher();if(S.t%DAY<DAYLIGHT+15&&guardEyes().some(g=>g!==nw))return}
@@ -2281,7 +2328,7 @@ function useBook(id){
 
 // ===== 一時停止と保存 =====
 let autoJust=false; // このコマで自動停止したか。続けて開いた画面を閉じたら、元の速さに戻す(襲撃中は止めたまま)
-function autoPause(essential){if(!essential){S.pauses++;if(S.pauses>4)return}if(speed>0){prevSpeed=speed;setSpeed(0);autoJust=true}}
+function autoPause(essential){if(!essential){S.pauses++;if(S.pauses>4)return}if(speed>0){prevSpeed=speed;setSpeed(0);autoJust=true;askResume('自動で止めた')}}
 const SAVE_KEY='ryukeito-save-1';
 // 自動保存(毎日の始まりと、アプリを離れたとき)と、手動の保存枠3つ。どれもこの端末のブラウザに残る。
 const SLOTS=3,slotKey=n=>'ryukeito-slot-'+n,metaKey=k=>k+'-meta';
@@ -2914,7 +2961,9 @@ document.addEventListener('keydown',e=>{
     if(!$('info').hidden){selected=null;selTile=null;$('info').hidden=true}
   }
 });
-function setSpeed(s){speed=s;for(let k=0;k<4;k++)$('sp'+k).classList.toggle('on',k===s)}
+function askResume(t){$('resumeBar').firstElementChild.textContent=t;$('resumeBtn').textContent=`▶ ${prevSpeed}×で再開`;$('resumeBar').hidden=false}
+$('resumeBtn').onclick=()=>setSpeed(prevSpeed||1);
+function setSpeed(s){speed=s;$('resumeBar').hidden=true;for(let k=0;k<4;k++)$('sp'+k).classList.toggle('on',k===s)}
 for(let k=0;k<4;k++)$('sp'+k).onclick=()=>{if(modalOpen)return;setSpeed(k)};
 function showInfo(en){
   const box=$('info');
@@ -3130,14 +3179,22 @@ function showModal(o){
   // persist: 知らせるだけの画面(納めの通告・季節のまとめ・取り立ての結果)。閉じる前に読み込み直しても出し直す
   if(S)S.pendInfo=o.persist?{eyebrow:o.eyebrow||'',title:o.title,scene:o.scene||null,body:o.body||'',season:!!o.season,btn:(o.buttons&&o.buttons[0]&&o.buttons[0].label)||'閉じる'}:null;
   box.innerHTML=`<div id="modalScroll">${o.eyebrow?`<div class="eyebrow">${o.eyebrow}</div>`:''}${sceneMarkup(o.scene)}<h2>${o.title}</h2>${o.body||''}</div><div id="modalMore" hidden>↓ 下に続きがある</div><div id="modalBtns"></div>`;
-  const bb=box.querySelector('#modalBtns');bb.classList.toggle('two',!!o.season);
+  const bb=box.querySelector('#modalBtns');bb.classList.toggle('two',!!o.season);box.classList.toggle('multi',(o.buttons||[]).length>1);box.classList.remove('flow');box.scrollTop=0;
   (o.buttons||[{label:'閉じる'}]).forEach(b=>{const el=document.createElement('button');if(b.primary)el.classList.add('on');el.innerHTML=`${esc(b.label)}${b.sub?`<small>${esc(b.sub)}</small>`:''}`;el.onclick=()=>{if(b.fn){b.fn()}if(!b.fn&&!b.keep)closeModal()};bb.appendChild(el)});
-  $('modal').hidden=false;
-  const sc=$('modalScroll');sc.onscroll=modalMore;sc.querySelectorAll('img').forEach(im=>im.addEventListener('load',modalMore));requestAnimationFrame(modalMore);
+  $('modal').hidden=false;box.querySelectorAll('details').forEach(d=>d.addEventListener('toggle',modalMore));
+  const sc=$('modalScroll');sc.onscroll=box.onscroll=bb.onscroll=modalMore;sc.querySelectorAll('img').forEach(im=>im.addEventListener('load',modalMore));requestAnimationFrame(modalMore);
 }
-// 中身が枠より長いときは、下をぼかして「続きがある」を出す
-function modalMore(){const sc=$('modalScroll');if(!sc)return;const more=sc.scrollTop+sc.clientHeight<sc.scrollHeight-4;sc.classList.toggle('more',more);$('modalMore').hidden=!more}
-function closeModal(){$('modal').hidden=true;modalOpen=false;if(S){S.pendEvent=null;S.pendCol=null;S.pendWho=null;if(S.pendInfo){S.pendInfo=null;save()}}setSpeed(modalPaused?0:prevSpeed||1)}
+// 中身が枠より長いときは、下をぼかして「続きがある」を出す。答えが2つ以上ある画面は、文と答えをひと続きに流す(スマホ横は左右に並べたまま)
+function modalMore(){
+  const sc=$('modalScroll'),bb=$('modalBtns'),box=$('modalBox'),mm=$('modalMore');if(!sc)return;
+  const cut=e=>e.scrollTop+e.clientHeight<e.scrollHeight-4,side=getComputedStyle(box).display==='grid';
+  if(side)box.classList.remove('flow');else if(box.classList.contains('multi')&&(sc.scrollHeight>sc.clientHeight+4||bb.scrollHeight>bb.clientHeight+4))box.classList.add('flow');
+  if(box.classList.contains('flow')){sc.classList.remove('more');bb.classList.remove('more');mm.textContent='↓ 下に答えがある';
+    mm.hidden=box.getBoundingClientRect().bottom>=sc.getBoundingClientRect().bottom+60;return}
+  mm.textContent='↓ 下に続きがある';const more=cut(sc);sc.classList.toggle('more',more);mm.hidden=!more;bb.classList.toggle('more',cut(bb))}
+// 向きや大きさが変わったら、流し方を決め直す
+window.addEventListener('resize',()=>{if(modalOpen){$('modalBox').classList.remove('flow');modalMore()}});
+function closeModal(){$('modal').hidden=true;modalOpen=false;if(S){closedT=S.t;S.pendEvent=null;S.pendCol=null;S.pendWho=null;if(S.pendInfo){S.pendInfo=null;save()}}setSpeed(modalPaused?0:prevSpeed||1)}
 
 // ===== 道しるべ =====
 // 結末(恩赦・独立・山賊・船出)ごとに、何をいつまでに用意するかを順に並べる。「やること」の札の下の行と「道しるべ」の画面に出す。
@@ -3333,10 +3390,12 @@ function curGoal(){if(!S)return null;if(S.goals.tutDone||S.route||S.earlyIndep)r
 // 案内の文の「下の」「右へ送って」を、道具の並びに合わせる
 function howText(t){if(railQ.matches)t=t.replace('下の「伐採」','左の「伐採」');return $('tools').scrollWidth>$('tools').clientWidth+4?t:t.replace('下のバーを右へ送って','')}
 // 「木を切る」の案内で、今の画面に木が1本も見えないとき
-function treeInView(){const x0=Math.max(0,Math.floor(cam.x)),y0=Math.max(0,Math.floor(cam.y)),x1=Math.min(W-1,Math.floor(cam.x+openVw())),y1=Math.min(H-1,Math.floor(cam.y+cam.vh));
-  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)if(S.feat[idx(x,y)]===F_TREE)return true;return false}
+// 縦の画面では、上3割は「やること」の札、下1割は帯に隠れるので数えない。まばらに数本見えるだけのときも、森へ案内する
+function treeInView(){const up=railQ.matches?0:.3,dn=railQ.matches?1:.9;const x0=Math.max(0,Math.floor(cam.x)),y0=Math.max(0,Math.floor(cam.y+cam.vh*up)),x1=Math.min(W-1,Math.floor(cam.x+openVw())),y1=Math.min(H-1,Math.floor(cam.y+cam.vh*dn));let n=0;
+  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)if(S.feat[idx(x,y)]===F_TREE&&++n>=4)return true;return false}
 function nearestTree(){const cx=Math.floor(cam.x+openVw()/2),cy=Math.floor(cam.y+cam.vh/2);let best=null,bd=1e9;
-  for(let y=0;y<H;y++)for(let x=0;x<W;x++){if(S.feat[idx(x,y)]!==F_TREE)continue;const d=Math.abs(x-cx)+Math.abs(y-cy);if(d<bd){bd=d;best=[x,y]}}return best}
+  const near=(x,y)=>{let n=0;for(let v=Math.max(0,y-3);v<=Math.min(H-1,y+3);v++)for(let u=Math.max(0,x-3);u<=Math.min(W-1,x+3);u++)if(S.feat[idx(u,v)]===F_TREE)n++;return n};
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){if(S.feat[idx(x,y)]!==F_TREE)continue;const d=Math.abs(x-cx)+Math.abs(y-cy)+(near(x,y)>=6?0:200);if(d<bd){bd=d;best=[x,y]}}return best}
 function centerOn(x,y){cam.x=x+.5-openVw()/2;cam.y=y+.5-cam.vh/2;clampCam()}
 let goalKey='',goalMin=false,goalId='',goalScrolled=false;
 function updateGoal(){
@@ -3458,7 +3517,7 @@ window.addEventListener('resize',stageResized);new ResizeObserver(stageResized).
 // 離れるとき(電話・ほかのアプリ・画面を消す)は保存して止める。戻っても止めたままにして、そのことを知らせる
 let leftRunning=false;
 function leave(){if(!S)return;save();if(speed>0){prevSpeed=speed;setSpeed(0);leftRunning=true}}
-document.addEventListener('visibilitychange',()=>{if(document.hidden)leave();else if(leftRunning){leftRunning=false;last=performance.now();if(S&&speed===0&&!modalOpen)toast('離れている間は止めていた。速度のボタンで再開','')}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)leave();else if(leftRunning){leftRunning=false;last=performance.now();if(S&&speed===0&&!modalOpen)askResume('離れている間は止めていた')}});
 window.addEventListener('pagehide',leave);
 // 起動
 RyuApp.init({playing:()=>!!S&&!S.over,save,toast,modal:showModal,closeModal,title:()=>{closeSheet();showTitle()}});
