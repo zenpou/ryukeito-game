@@ -97,6 +97,9 @@ const SND = (() => {
     craft: {gap: 0.15, len: 0.35, go(k, o, t) { k.hiss(o, t, {f: 1700, f2: 2500, q: 2, a: 0.07, d: 0.07, g: 0.36}); k.hiss(o, t + 0.17, {f: 2400, f2: 1600, q: 2, a: 0.06, d: 0.07, g: 0.3}); }},
     splash: {gap: 0.4, len: 0.6, go(k, o, t) { k.hiss(o, t, {f: 1700, f2: 600, a: 0.02, d: 0.32, g: 0.42}); for (let i = 0; i < 3; i++) k.tone(o, t + 0.1 + i * 0.07, {f: rand(500, 800), f2: 1100, d: 0.04, g: 0.07}); }},
     drop: {gap: 0.2, len: 0.15, go(k, o, t) { k.tone(o, t, {f: 150, f2: 85, d: 0.07, g: 0.2}); k.hiss(o, t, {f: 700, d: 0.04, g: 0.13}); }},
+    bark: {gap: 0.4, len: 0.5, go(k, o, t) { for (const q of [0, 0.2]) { k.tone(o, t + q, {f: 420, f2: 210, type: 'sawtooth', a: 0.01, d: 0.09, g: 0.16}); k.hiss(o, t + q, {f: 900, q: 0.9, d: 0.07, g: 0.2}); } }},
+    bleat: {gap: 2, len: 0.7, go(k, o, t) { for (let i = 0; i < 7; i++) k.tone(o, t + i * 0.07, {f: 560 - i * 12, f2: 500 - i * 12, type: 'sawtooth', a: 0.015, d: 0.05, g: 0.06}); }},
+    cluck: {gap: 2, len: 0.6, go(k, o, t) { for (const [q, f] of [[0, 620], [0.14, 640], [0.3, 900]]) k.tone(o, t + q, {f, f2: f * 0.7, type: 'triangle', a: 0.008, d: 0.07, g: 0.12}); }},
     musket: {gap: 0.07, len: 0.9, go(k, o, t) { k.hiss(o, t, {f: 6500, f2: 350, type: 'lowpass', d: 0.4, g: 0.6}); k.tone(o, t, {f: 150, f2: 42, d: 0.22, g: 0.5}); k.hiss(o, t + 0.12, {f: 500, type: 'lowpass', a: 0.05, d: 0.6, g: 0.12}); }},
     bow: {gap: 0.07, len: 0.25, go(k, o, t) { k.tone(o, t, {f: 240, f2: 170, type: 'triangle', d: 0.12, g: 0.25}); k.hiss(o, t + 0.02, {f: 3800, f2: 1600, a: 0.02, d: 0.13, g: 0.14}); }},
     club: {gap: 0.08, len: 0.2, go(k, o, t) { const p = rand(0.9, 1.15); k.tone(o, t, {f: 170 * p, f2: 70, d: 0.1, g: 0.35}); k.hiss(o, t, {f: 800 * p, d: 0.045, g: 0.28}); }},
@@ -268,7 +271,7 @@ const SND = (() => {
     m.howl = winter ? 0.35 + rock * 0.5 : rock * 0.25;
     m.leaves = winter ? 0 : clamp(tree * 3, 0, 1);
     let fires = 0;
-    for (const b of S.blds) if (b.type === 'fire' && b.built && b.lit && Math.abs(b.x + 0.5 - v.x) < v.w / 2 && Math.abs(b.y + 0.5 - v.y) < v.h / 2) fires++;
+    for (const b of S.blds) if (b.type === 'fire' && b.built && b.lit !== false && Math.abs(b.x + 0.5 - v.x) < v.w / 2 && Math.abs(b.y + 0.5 - v.y) < v.h / 2) fires++;
     const close = clamp(30 / Math.max(v.w, v.h * 0.6), 0.35, 1);
     m.fire = fires ? clamp(0.4 + fires * 0.15, 0, 1) * close : 0;
     m.spark = m.fire * 4;

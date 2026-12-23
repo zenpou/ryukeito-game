@@ -1,8 +1,9 @@
 // オフライン用の Service Worker。
 // このままでは動かない。tools/build.mjs が下の2行に、版の名前と「出力した全ファイルの一覧」を書き込む。
 // 一覧を手で書かないので、画像や音が増えても漏れない。1つでも変わると版が変わり、端末は新しい版を取りに来る。
-const BUILD = '79b89e79';
+const BUILD = '76c90889';
 const FILES = {
+ "assets/img/buildings/barn.png": "9629e64af62183b3",
  "assets/img/buildings/bed.png": "72a89e79777a7355",
  "assets/img/buildings/bench.png": "7434f3c7c7b6c79a",
  "assets/img/buildings/brew.png": "485f0eb079d0e91f",
@@ -25,11 +26,13 @@ const FILES = {
  "assets/img/buildings/wall_wood.png": "d0e2e5001d00b65b",
  "assets/img/items/ale.png": "3d1a6c8337351884",
  "assets/img/items/bow.png": "813b9b7b786fc087",
+ "assets/img/items/egg.png": "f71868093b54ec1a",
  "assets/img/items/fish.png": "debb82efa4b36618",
  "assets/img/items/grain.png": "414e8cae58c624db",
  "assets/img/items/iron.png": "7ce6568684ae332c",
  "assets/img/items/meal.png": "da39899742dfd3fd",
  "assets/img/items/meat.png": "01944134de827320",
+ "assets/img/items/milk.png": "25100429c7022338",
  "assets/img/items/musket.png": "436dbe8e3e8f83a3",
  "assets/img/items/ore.png": "2c378ce34ed47d2e",
  "assets/img/items/plate.png": "75a883730fda1037",
@@ -61,6 +64,10 @@ const FILES = {
  "assets/img/terrain/crop_ripe.png": "997ff7869932b39f",
  "assets/img/terrain/crop_sprout.png": "0c8cad6f7e72d3db",
  "assets/img/terrain/deer.png": "8ae46eeecd203764",
+ "assets/img/terrain/dog.png": "352cf0150b771793",
+ "assets/img/terrain/goat.png": "5b52bd3edfaf27fb",
+ "assets/img/terrain/goat_wild.png": "6e618ce1c10b9551",
+ "assets/img/terrain/hen.png": "3f92eb0ff355894c",
  "assets/img/terrain/ore.png": "753470e95f14e70b",
  "assets/img/terrain/rock.png": "afa2488ba09bbc38",
  "assets/img/terrain/stump.png": "17eedf5cfe79d55a",
@@ -84,10 +91,10 @@ const FILES = {
  "icons/apple-touch-icon.png": "e25ebf0746a74557",
  "icons/icon-192.png": "bf29e7f51e9724b8",
  "icons/icon-512.png": "897580913089c938",
- "index.html": "1609f47d8d4da169",
+ "index.html": "e9fc7ccf95df562d",
  "manifest.webmanifest": "a97966f0798a7499",
  "pwa.js": "88823e71645d3b1b",
- "sound.js": "6008181d3a7b23b3",
+ "sound.js": "fd754bf130f61a37",
  "web/index.html": "e32a3cf7ce7df6cd"
 }; // 相対パス → 中身のハッシュ(先頭16桁)
 
