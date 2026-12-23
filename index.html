@@ -1,4 +1,4 @@
-<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="ryukeito-build" content="159a5a00"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>流刑島</title>
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="ryukeito-build" content="1709b2e2"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>流刑島</title>
 <meta name="claude:search" content="流刑島は、スマホ・タブレット・PCで遊べるコロニー経営シミュレーションゲーム。流刑地の島で囚人たちに伐採・建築・畑・狩りを指示し、秋の船に納めを渡しながら5年を生き延び、恩赦・独立・山賊・船での脱出のどれかの結末を目指す。ドット絵の見下ろし地図と、下に並ぶ道具のボタンで操作する。コロニーシム、開拓シミュレーション。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -519,7 +519,7 @@ const BDEF={
   brew:{n:'醸造樽',cost:{wood:8},work:6,hp:25,c:'#6e4a2c',beauty:0,req:'brew',d:'穀物4から酒2(冬の備蓄用の穀物を残して醸造)。酒は娯楽と気分に効くが禁制品'},
   barn:{n:'家畜小屋',cost:{wood:12},beauty:-4,work:7,hp:40,c:'#c69057',d:'山羊と鶏を合わせて4頭まで飼える。1日1回の世話で乳と卵がとれる。野生の山羊は、小屋に空きがあれば手なずけられる'},
   cell:{n:'牢',cost:{wood:4,stone:6},work:6,hp:60,c:'#4a4c50',beauty:-2,d:'襲撃のあと、倒れて息のある敵を1人捕虜にする。毎日食料1を食べる'},
-  ship:{n:'船台',cost:{wood:80,iron:8},work:45,hp:200,c:'#5a4630',req:'shipwright',sand:1,one:1,d:'砂浜に横3×縦2マスで1つだけ。完成して燻製(1人3つ)を積めば島を出られる。船が来るたびに必ず見つかる'},
+  ship:{n:'船台',get cost(){return dif().ship},work:45,hp:200,c:'#5a4630',req:'shipwright',sand:1,one:1,get d(){return`砂浜に横3×縦2マスで1つだけ。完成して燻製(1人${dif().smoked}つ)を積めば島を出られる。船が来るたびに必ず見つかる`}},
   post:{n:'看守の机',cost:{},work:0,hp:999,c:'#2d3b55',fixed:1},
   gbed:{n:'看守の寝台',cost:{},work:0,hp:999,c:'#5a4f6a',fixed:1},
   gchest:{n:'配給の棚',cost:{},work:0,hp:999,c:'#6a5232',fixed:1}
@@ -538,7 +538,7 @@ const RES=[
   {id:'plate',n:'鉄の胸当て',cat:'防衛',cost:50,un:'工作台で鉄の胸当てを作れる(鉄3)。戦いで受ける傷が4割5分減る。胸当ては禁制品'},
   {id:'medic',n:'薬草の知識',cat:'医術',cost:50,un:'倒れた者の回復が2倍、出血が半分。病気の日数も半分になり、傷が膿まない'},
   {id:'iron',n:'製鉄',cat:'工作',cost:60,un:'溶鉱炉。鉄鉱石2から鉄1(納め5点)'},
-  {id:'shipwright',n:'造船',cat:'工作',cost:60,un:'船台(木材80・鉄8、作業45)。砂浜に船を造り、島を脱出できる'},
+  {id:'shipwright',n:'造船',cat:'工作',cost:60,get un(){const c=dif().ship;return`船台(木材${c.wood}・鉄${c.iron}、作業45)。砂浜に船を造り、島を脱出できる`}},
   {id:'ledger',n:'帳簿の作法',cat:'恩赦',cost:40,route:'pardon',un:'報告書の差し替えの成功率+20%'},
   {id:'petition',n:'嘆願書',cat:'恩赦',cost:40,route:'pardon',un:'完了時に恩赦+10'},
   {id:'gun',n:'火薬と銃',cat:'独立',cost:40,route:'indep',un:'工作台でマスケット銃を作れる(鉄2)。銃は禁制品'},
@@ -579,12 +579,13 @@ const CRIME_START={
 };
 
 // 難易度: 始めるときに選び、その周回の間は変わらない。前の保存は「普通」。普通の数値はすべて1倍
-// trib=納め、susp=疑いの増え方、raid=ふだんの襲撃、hunt=山賊の道の討伐隊(徴集を急げば負けにくいので、難しいから上は大きく増やす)、fleet=懲罰艦隊と懲罰隊、starve=飢えで体力が減る速さ
+// trib=納め、susp=疑いの増え方、raid=ふだんの襲撃、hunt=山賊の道の討伐隊(徴集を急げば負けにくいので、難しいから上は大きく増やす)、fleet=懲罰艦隊と懲罰隊、starve=飢えで体力が減る速さ、ship=船台の材料、smoked=船に積む燻製(1人分)
+const SHIP={wood:80,iron:8};
 const DIFF={
-  easy:{n:'簡単',trib:.8,susp:.8,raid:.7,hunt:.75,fleet:.7,starve:.6,d:'初めての人に。納め×0.8、疑いの増え方×0.8、敵は3割ほど少ない。飢えにも6日ほど耐える。'},
-  normal:{n:'普通',trib:1,susp:1,raid:1,hunt:1,fleet:1,starve:1,d:'標準の強さ。「やること」の案内に沿えば、たいてい乗り切れる。'},
-  hard:{n:'難しい',trib:1.1,susp:1.1,raid:1.15,hunt:2.3,fleet:1.15,starve:1,d:'慣れた人に。納め×1.1、疑いの増え方×1.1、敵が多い。独立の道は、案内どおりでは4割ほど負ける。'},
-  vhard:{n:'超難しい',trib:1.2,susp:1.25,raid:1.35,hunt:2.3,fleet:1.2,starve:1.35,d:'納め×1.2、疑いの増え方×1.25、敵はさらに多い。飢えは3日で死ぬ。独立と山賊の道は、案内どおりではほとんど勝てない。'}
+  easy:{n:'簡単',trib:.8,susp:.8,raid:.7,hunt:.75,fleet:.7,starve:.6,ship:{wood:50,iron:4},smoked:2,d:'初めての人に。納め×0.8、疑いの増え方×0.8、敵は3割ほど少ない。船の材料も少なくて済む。'},
+  normal:{n:'普通',trib:1,susp:1,raid:1,hunt:1,fleet:1,starve:1,ship:SHIP,smoked:3,d:'標準の強さ。「やること」の案内に沿えば、たいてい乗り切れる。'},
+  hard:{n:'難しい',trib:1.1,susp:1.1,raid:1.15,hunt:2.3,fleet:1.15,starve:1,ship:SHIP,smoked:3,d:'慣れた人に。納め×1.1、疑いの増え方×1.1、敵が多い。独立の道は、案内どおりでは4割ほど負ける。'},
+  vhard:{n:'超難しい',trib:1.2,susp:1.25,raid:1.35,hunt:2.3,fleet:1.2,starve:1.35,ship:SHIP,smoked:3,d:'納め×1.2、疑いの増え方×1.25、敵はさらに多い。飢えは3日で死ぬ。独立と山賊の道は、案内どおりではほとんど勝てない。'}
 };
 function dif(){return DIFF[S&&S.diff]||DIFF.normal}
 const DIFF_KEY='ryukeito-diff';
@@ -1755,7 +1756,7 @@ function refillGuards(){if(!ruled())return;shipRations();const live=guardLive(),
     :all?`船が看守を${n}人補充した。看守の全滅は本国の帳簿に残り、取り調べで疑い+${v}。`
     :`船が看守を${n}人補充した。看守を失った件は、たとえ襲撃であっても囚人の落ち度とされ、取り調べで疑い+${v}。`,'bad')}
 function sailAway(){
-  const b=shipBld();if(!b||!b.built)return;const n=aliveCols().length,need=n*3;
+  const b=shipBld();if(!b||!b.built)return;const n=aliveCols().length,need=n*dif().smoked;
   if(stockAll().smoked<need){toast(`保存食が足りない(燻製${need}が要る)`,'bad');return}
   showModal({eyebrow:'船出',title:'島を出ますか',body:`<p>船は浜で潮を待っている。燻製${need}を積み、${n}人で夜の海へ出る。出れば、もう島には戻れない。</p>`,buttons:[{label:'船を出す',primary:true,fn:()=>{closeModal();consume('smoked',need,true);endGame('escape')}},{label:'まだ待つ'}]});
 }
@@ -3448,8 +3449,8 @@ function renderSheet(){
     if(ruled())head+=`<div class="card"><h4><span>看守の目</span><small>${isNight()?(guardEyes().length?'夜番が起きている':watched()?'看守は就寝中':'看守はいない'):watched()?'見回り中':'看守はいない'}</small></h4>
         <label class="row" style="gap:6px;align-items:center;font-size:13px"><input type="checkbox" id="nightHideS" ${S.nightHide!==false?'checked':''}>隠し事は看守の目を盗んでする</label>
         ${det('eye','隠し事と看守の目の決まり',`隠し事 = 隠し場所へ運ぶ・禁制品を作る・船を造る。起きている看守(昼は8マス、夜は4マス先まで見える。建った壁や扉、岩の向こうは見えない)に見られると、3割5分で見咎められる(運んでいる禁制品は没収、隠し場所は次の季節に見つかりやすく(2倍)、作りかけは没収、船は怪しまれる)。印を付けておくと、看守の近くでは隠し事を始めず、看守が眠った夜に寝る前の夜なべでする(そのぶん寝不足になる)。看守は夜、倉庫の隣の詰所で眠るが、疑いが50以上だと毎晩1人が夜番に立つ。看守や詰所を扉のない壁で囲むと、しばらくして看守が囲いを壊し、疑いも増える。`)}</div>`;
-    {const sb=shipBld();if(sb){const n=aliveCols().length,need=n*3,have=stockAll().smoked;
-      head+=`<div class="card"><h4><span>船</span><small>${sb.built?'完成':`造りかけ ${shipPct(sb)}%`}</small></h4><div style="font-size:13px">${sb.built?`燻製${need}(1人3つ)を積めば出航できる。今ある燻製は${have}。`:`${Object.entries(BDEF.ship.cost).map(([t,n])=>`${ITEMS[t].n} ${Math.min(n,sb.del[t]||0)}/${n}`).join('、')}、作業${BDEF.ship.work}。資材がそろうと大工が組み上げる。`}${ruled()?`資材が運ばれ始めた船は、春と秋の船には必ず見つかり、焼かれて疑い+30。季節の始めの看守の見回りでも見つかることがある(1度目は怪しまれて疑い+10、2度目で焼かれる${S.shipWarned?'。<b>もう1度怪しまれている</b>':''})。秋の船が去ってから春の船が来るまでに造って出るのが安全。`:''}</div>${sb.built?`<div class="row"><button id="sailBtn" class="on" ${have<need?'disabled':''}>船を出す</button></div>`:''}</div>`}}
+    {const sb=shipBld();if(sb){const n=aliveCols().length,need=n*dif().smoked,have=stockAll().smoked;
+      head+=`<div class="card"><h4><span>船</span><small>${sb.built?'完成':`造りかけ ${shipPct(sb)}%`}</small></h4><div style="font-size:13px">${sb.built?`燻製${need}(1人${dif().smoked}つ)を積めば出航できる。今ある燻製は${have}。`:`${Object.entries(BDEF.ship.cost).map(([t,n])=>`${ITEMS[t].n} ${Math.min(n,sb.del[t]||0)}/${n}`).join('、')}、作業${BDEF.ship.work}。資材がそろうと大工が組み上げる。`}${ruled()?`資材が運ばれ始めた船は、春と秋の船には必ず見つかり、焼かれて疑い+30。季節の始めの看守の見回りでも見つかることがある(1度目は怪しまれて疑い+10、2度目で焼かれる${S.shipWarned?'。<b>もう1度怪しまれている</b>':''})。秋の船が去ってから春の船が来るまでに造って出るのが安全。`:''}</div>${sb.built?`<div class="row"><button id="sailBtn" class="on" ${have<need?'disabled':''}>船を出す</button></div>`:''}</div>`}}
     head+=`<div class="card"><h4><span>島の勢力</span><small>金貨 ${S.gold||0}</small></h4><div class="kv"><span class="muted">本国(総督府)</span><span>${ruled()?`恩赦 ${Math.round(S.pardon)} ・ 疑い ${Math.round(S.susp)}`:'敵対(もう従わない)'}</span>${Object.keys(FR_N).map(f=>`<span class="muted">${FR_N[f]}</span><span>${S.fr[f]}(${frLabel(S.fr[f])})</span>`).join('')}</div>
       ${det('fr','友好と金貨の使い道',`友好が低い勢力ほど襲撃に来る(0以上なら来ない。先住民は−50を下回ると来る)。密輸船との取引、逃亡者の扱い、先住民への贈り物で変わる。本国との関係は恩赦と疑いで表す。隣の流刑植民地は襲ってこない。助けると物々交換や加勢が来て、友好が−30以下になると総督に告げ口をされる。金貨は秋の船で看守の買収に使える。`)}</div>`;
     body.innerHTML=head+`<table class="t"><tr><th>資源</th><th>見える</th><th>隠し</th><th>点</th>${!ruled()?'':'<th>納める</th>'}<th>隠す</th></tr>`+Object.keys(ITEMS).map(t=>{const tr=TRIB.includes(t);return`<tr><td>${ITEMS[t].n}${ITEMS[t].ban?' <small class="muted">禁制</small>':''}</td><td>${c.vis[t]}</td><td>${c.hid[t]}</td><td>${ITEMS[t].p||'—'}</td>${!ruled()?'':`<td>${tr?`<label class="ck"><input type="checkbox" id="pay_${t}" data-pay="${t}" ${S.pay[t]||t===S.trib.des?'checked':''} ${t===S.trib.des?'disabled':''} aria-label="${ITEMS[t].n}を納める"></label>`:''}</td>`}<td><label class="ck"><input type="checkbox" id="hide_${t}" data-hide="${t}" ${S.hide[t]?'checked':''} aria-label="${ITEMS[t].n}を隠す"></label></td></tr>`}).join('')+`</table>
@@ -3509,7 +3510,7 @@ function closeModal(){$('modal').hidden=true;modalOpen=false;if(S){closedT=S.t;S
 const AIMS={
   pardon:{n:'恩赦',s:'恩赦の支度',d:'5年目の秋まで納めを果たし、本国へ帰る。恩赦80以上・疑い50未満で全員。'},
   indep:{n:'独立',s:'独立の支度',d:'4年目の春に看守を倒し、5年目の春に来る懲罰艦隊を退ける。鉄(銃)・防具・壁が要る。'},
-  escape:{n:'船出',s:'船出の支度',d:'浜で船を造り、船の来ない間に島を出る。早ければ3年目に出られる。鉄8・木材80・燻製が1人3つ要る。'},
+  escape:{n:'船出',s:'船出の支度',get d(){const v=dif();return`浜で船を造り、船の来ない間に島を出る。早ければ3年目に出られる。鉄${v.ship.iron}・木材${v.ship.wood}・燻製が1人${v.smoked}つ要る。`}},
   bandit:{n:'山賊',s:'山賊の支度',d:'4年目の春に植民地を捨て、岩山の廃墟で5年目の冬を越す。人数と食料が要る。'}};
 function curAim(){if(S.aim==='escape'&&S.route!=='bandit')return'escape';if(S.earlyIndep)return'indep';return S.route||S.aim||null}
 const dayAt=(y,sea,d=0)=>(y-1)*YD+sea*SD+d; // 期限に使う日付
@@ -3573,17 +3574,18 @@ const HEAVY=['work','ore','iron','smoked','wood','vest','food'];
 function roadSteps(aim){
   const n=aliveCols().length,a=stockAll(),R=ruled(),next=daysToShip(),L=[];
   if(aim==='escape'){
-    const need=n*3,shipFw=seasonOf(S.day)>=2?reserveOf('wood'):10,sb=shipBld(),wood=a.wood+(sb?sb.del.wood||0:0);
+    const {wood:sw,iron:si}=dif().ship;
+    const need=n*dif().smoked,shipFw=seasonOf(S.day)>=2?reserveOf('wood'):10,sb=shipBld(),wood=a.wood+(sb?sb.del.wood||0:0);
     L.push(roadRes(['iron','preserve','shipwright'],dayAt(3,0)));
     L.push(roadWork(['smelter','smoke'],dayAt(3,0)));L.push(roadPay(dayAt(3,0),aim));
-    L.push(...(sb&&sb.built?[]:ironDue(8,dayAt(3,2),'船台に鉄8が要る')));
-    L.push({id:'smoked',t:'燻製をためる',by:dayAt(3,2),pr:[Math.min(need,a.smoked),need],roles:[['職人','craft',1],['狩人','fish',2]],wait:true,tool:'people',how:`船には1人3つの燻製を積む。狩人が魚や肉を取り、職人が燻製棚で燻す。入植者が増えると要る数も増える。`});
+    L.push(...(sb&&sb.built?[]:ironDue(si,dayAt(3,2),`船台に鉄${si}が要る`)));
+    L.push({id:'smoked',t:'燻製をためる',by:dayAt(3,2),pr:[Math.min(need,a.smoked),need],roles:[['職人','craft',1],['狩人','fish',2]],wait:true,tool:'people',how:`船には1人${dif().smoked}つの燻製を積む。狩人が魚や肉を取り、職人が燻製棚で燻す。入植者が増えると要る数も増える。`});
     if(R){const zc=Array.prototype.includes.call(S.zone,Z_CACHE);
       L.push({id:'hide',t:'燻製を隠し場所にしまう',by:dayAt(3,1),ok:zc&&!!S.hide.smoked,tool:zc?'trib':'cache',btn:zc?['hide','燻製に「隠す」の印を付ける']:['forest','森へ'],
         how:`倉庫に置いた燻製は、ふだんの食事で減っていく。${zc?'「納め」の表で、燻製の「隠す」に印を付ける。':'「隠し場所」で森に区画を作る。'}隠した分は最後まで食べられず、船にはそのまま積める(見つかると没収される。季節ごとに5%ほど)。`})}
-    if(!(sb&&sb.built)){const k=Math.ceil(Math.max(0,80+(sb?0:shipFw)-wood)/3);
-      const fw0=sb?0:shipFw,need_=80+fw0;L.push({id:'wood',t:'船の木材をためる',by:dayAt(3,3),pr:[Math.min(need_,wood),need_],roles:[['木こり','chop',2]],tool:'chop',wait:desigN(D_CHOP)>=k,how:`船台に木材80と、別に冬の薪が要る。「伐採」で森の木をあと${k}本なぞる。1本で3つ取れる。`})}
-    const fw=shipFw,lk=[wood<80+fw?`木材${80+fw}(薪の分を含む。今${wood})`:'',a.iron<8?`鉄8(今${a.iron})`:'',a.smoked<need?`燻製${need}(今${a.smoked})`:''].filter(Boolean),go=!lk.length&&(!R||next>=5);
+    if(!(sb&&sb.built)){const k=Math.ceil(Math.max(0,sw+(sb?0:shipFw)-wood)/3);
+      const fw0=sb?0:shipFw,need_=sw+fw0;L.push({id:'wood',t:'船の木材をためる',by:dayAt(3,3),pr:[Math.min(need_,wood),need_],roles:[['木こり','chop',2]],tool:'chop',wait:desigN(D_CHOP)>=k,how:`船台に木材${sw}と、別に冬の薪が要る。「伐採」で森の木をあと${k}本なぞる。1本で3つ取れる。`})}
+    const fw=shipFw,lk=[wood<sw+fw?`木材${sw+fw}(薪の分を含む。今${wood})`:'',a.iron<si?`鉄${si}(今${a.iron})`:'',a.smoked<need?`燻製${need}(今${a.smoked})`:''].filter(Boolean),go=!lk.length&&(!R||next>=5);
     L.push({id:'dock',t:'砂浜に船台を置く',by:dayAt(3,3,4),ok:!!sb,tool:go?'build':null,sub:go?'ship':null,wait:!go,btn:go?['dock','置く場所へ']:null,
       how:lk.length&&!sb?`先に${lk.join('・')}をそろえる。船台を置いてから集めると、仕上がる前に船が来て焼かれる。`:go?`「建築」→「特別」→「船台」を砂浜に置く。${R?`次の船まであと${next}日。船が来ると見つかって焼かれるので、それまでに仕上げて出る。`:''}`:`あと${next}日で船が来る。今置くと見つかって焼かれる。船が去った次の日に置く。`});
     L.push({id:'build',t:'船を仕上げる',by:dayAt(3,3,5),ok:!!(sb&&sb.built),roles:[['大工','build',2]],wait:true,tool:'people',how:`大工が資材を運んで組み上げる。${R?`看守が眠った夜に進む。次の船まであと${next}日。`:''}大工を2人にすると早い。`});
@@ -3845,7 +3847,7 @@ let buildSheetKey='',lastSheet=0;function renderSheetThrottled(){const n=perform
 function showTitle(){
   S=null;RyuApp.onTitle();$('title').hidden=false;const box=$('titleBtns');let has=false;try{has=!!localStorage.getItem(SAVE_KEY)}catch(e){}
   const am=has?readMeta(SAVE_KEY):null;const slots=Array.from({length:SLOTS},(_,q)=>[q+1,readMeta(slotKey(q+1))]).filter(s=>s[1]);
-  box.innerHTML=(has?`<button id="cont" class="on"><b>続きから</b><small>最後の自動保存から再開する${am&&am.label?`(${esc(am.label)})`:''}</small></button>`:'')+
+  box.innerHTML=(has?`<button id="cont" class="on"><b>続きから</b><small>最後の自動保存から再開する${am&&am.label?`(${esc(am.label)}${am.diff?` ・ ${esc(am.diff)}`:''})`:''}</small></button>`:'')+
     SEASON_KEYS.map((k,q)=>{const m=readMeta(k);return m?`<button data-season="${q}"><b>${q?'1つ前の季節の始めから':'季節の始めから'}</b><small>${esc(m.label||'')}の始めに戻ってやり直す</small></button>`:''}).join('')+
     slots.map(([n,m])=>`<button data-slot="${n}"><b>保存枠${n}から</b><small>${esc(m.label||'')}${m.cols!=null?` ・ ${m.cols}人`:''}</small></button>`).join('')+
     `<div class="sec" id="diffSec">新しく始める ・ 難易度を選ぶ</div><div id="diffRow" role="radiogroup" aria-labelledby="diffSec">${Object.entries(DIFF).map(([k,v])=>`<button data-diff="${k}" role="radio">${v.n}</button>`).join('')}</div><p id="diffNote" aria-live="polite"></p><div class="sec">罪状を選んで始める</div>`+Object.entries(CRIME_START).map(([k,v])=>`<button data-crime="${k}"><b>${v.n}</b><small>${v.d}</small></button>`).join('');
