@@ -1,4 +1,4 @@
-<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="ryukeito-build" content="14f2722b"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>流刑島</title>
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="ryukeito-build" content="fa90f5e5"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>流刑島</title>
 <meta name="claude:search" content="流刑島は、スマホ・タブレット・PCで遊べるコロニー経営シミュレーションゲーム。流刑地の島で囚人たちに伐採・建築・畑・狩りを指示し、秋の船に納めを渡しながら5年を生き延び、恩赦・独立・山賊・船での脱出のどれかの結末を目指す。ドット絵の見下ろし地図と、下に並ぶ道具のボタンで操作する。コロニーシム、開拓シミュレーション。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -2019,7 +2019,7 @@ function springLand(yr){
 // 懲罰艦隊の上陸(独立の道・早期独立)
 // 艦隊の規模。銃だけでは五分、木の胴当てで優勢、鉄の胸当てまでそろえばまず勝てる強さ(早期独立で5年目より前に来るときは少なめ)
 function fleetPts(){return aliveCols().length*FLEET*((S.fleetYear||5)<5?0.85:1)}
-const FLEET=100; // 入植者1人につき。兵は1人40点
+const FLEET=115; // 入植者1人につき。兵は1人40点。案内どおり(銃・胴当て・鉄の胸当て)で半分から3分の2ほど勝てる規模
 function launchFleet(){
   const pts=fleetPts(),first=Math.ceil(pts*.6/40)*40;S.fleetActive=true;const used=new Set(S.cols.map(c=>c.name));
   if(S.fr.colony>=50){const hn=[];for(let q=0;q<2;q++){const [hx,hy]=nearestPassable(31+q*2,yOfFb(28));const c=mkCol(hx,hy,used,S.crime);c.crime='第六島の囚人';c.sk.combat=Math.min(10,c.sk.combat+3);S.cols.push(c);autoRole(c);hn.push(c.name)}log(`隣の島から${hn.join('と')}が小舟で加勢に来た。`,'good')}
@@ -3563,16 +3563,17 @@ function roadSteps(aim){
     L.push({id:'build',t:'船を仕上げる',by:dayAt(3,3,5),ok:!!(sb&&sb.built),roles:[['大工','build',2]],wait:true,tool:'people',how:`大工が資材を運んで組み上げる。${R?`看守が眠った夜に進む。次の船まであと${next}日。`:''}大工を2人にすると早い。`});
     L.push({id:'sail',t:'船を出す',by:dayAt(3,3,5),ok:false,wait:!(sb&&sb.built),btn:sb&&sb.built?['sail','船を出す']:null,how:`船ができて燻製が${need}あれば、すぐに船を出す。`});
   }else if(aim==='indep'){
-    const fd=fleetDay(),post=S.route==='indep'||S.earlyIndep,hostile=S.guards.some(g=>g.hostile&&g.hp>0),prep=dayAt(4,0),lackG=Math.max(0,n-a.musket);
+    const fd=fleetDay(),post=S.route==='indep'||S.earlyIndep,hostile=S.guards.some(g=>g.hostile&&g.hp>0),prep=dayAt(4,0),lackG=Math.max(0,n-a.musket),lackP=S.research.done.includes('plate')?Math.max(0,n-a.plate):0;
     if(post)L.push({id:'guard',t:'看守を倒す',by:S.day+1,ok:!hostile,tool:'draft',how:'「徴集」を押すと全員が戦いに出る。看守は2人か3人で、銃を持っている。まとまって1人ずつ囲む。'});
-    L.push(roadRes(post?['iron','gun','vest']:['iron','vest'],post?fd-12:dayAt(3,2)));
+    L.push(roadRes(post?['iron','gun','vest','plate']:['iron','vest'],post?fd-12:dayAt(3,2)));
     L.push(roadWork(['smelter','bench'],post?fd-12:dayAt(3,3)));L.push(roadPay(prep));
-    L.push(...ironDue(post?lackG*2:n*2,post?fd-5:prep,`銃1丁に鉄2。${n}人分${post?`のうち、あと${lackG}丁`:''}`));
+    L.push(...ironDue(post?lackG*2+lackP*3:n*2,post?fd-5:prep,post?`${[lackG?`銃があと${lackG}丁(1丁に鉄2)`:'',lackP?`鉄の胸当てがあと${lackP}着(1着に鉄3)`:''].filter(Boolean).join('、')}`:`銃1丁に鉄2。${n}人分`));
     const vm=vestMin();
     L.push({id:'vest',t:'木の胴当てをそろえる',by:post?fd-3:prep,pr:[Math.min(n,a.vest+a.plate),n],roles:[['職人','craft',post?2:1]],tool:'chop',wait:!S.research.done.includes('vest')||!bldOk('bench')||a.wood>=vm||desigN(D_CHOP)>=8,how:`職人が工作台で木材6から作る。禁制品ではない。薪を残すため、木材が${vm}以上あるときだけ作る(今${a.wood})。足りなければ「伐採」で木をなぞる。`});
     if(!post)L.push({id:'choose',t:'4年目の春に「独立の道」を選ぶ',by:dayAt(4,0,1),ok:false,wait:true,how:'春の船が来ると選ぶ画面が出る。選ぶとすぐ看守との戦いになり、銃の作り方が分かる。艦隊が来るのは1年後。'});
     else{
       L.push({id:'gun',t:'銃を人数分そろえる',by:fd-2,pr:[Math.min(n,a.musket),n],roles:[['職人','craft',2]],wait:true,tool:'people',how:'職人が工作台で鉄2から銃を1丁作る。銃が全員に渡らないと、艦隊にはまず勝てない。'});
+      L.push({id:'plate',t:'鉄の胸当てをそろえる',by:fd-2,pr:[Math.min(n,a.plate),n],roles:[['職人','craft',2]],wait:true,tool:'people',how:'職人が工作台で鉄3から作る。銃が人数分できてからでよい。木の胴当ては傷を2割、鉄の胸当ては4割5分減らす。戦いの得意な者から着けるので、全員分に届かなくても作っただけ楽になる。'});
       const w=wallRow(),plan=S.blds.filter(b=>isWallType(b.type)&&!b.built).length;
       L.push({id:'wall',t:'浜の側に短い壁を建てる',by:fd-3,pr:[Math.min(WALL_N,w?w.n:0),WALL_N],roles:[['大工','build',1]],tool:'build',sub:'wall',wait:plan>=WALL_N,btn:['wall','置く場所へ'],how:`「建築」→「部屋」→「木の壁」で、倉庫と浜の間に横に${WALL_N}マス並べる(木材${WALL_N*2})。艦隊は南の浜から来る。壁のすぐ裏にいると弾が当たりにくい。長い壁に散らばると端から1人ずつ倒されるので、短い壁の裏に全員で固まる。`});
       const eve=!S.fleetDone&&(S.fleetActive||S.t>=(fd-1)*DAY+DAYLIGHT-5),set=aliveCols().filter(c=>!c.downed).every(c=>c.drafted);
@@ -3602,7 +3603,7 @@ function roadSteps(aim){
     L.push({id:'p80',t:'恩赦を80にする',by:dayAt(5,2,3),pr:[Math.min(80,Math.round(S.pardon)),80],wait:true,how:'5年目の秋の取り立てで決まる。恩赦60以上・疑い80未満なら一部の者だけ帰れる。5年目の納めは1.3倍になる。'});
   }
   // 没収されると「作る」の印が外れたままになる。印を付け直すまで作られないので、先に案内する
-  for(const s of L){const k={gun:'musket',vest:'vest'}[s.id];if(k&&S.make&&!S.make[k]&&s.pr[0]<s.pr[1])Object.assign(s,{wait:false,roles:null,tool:'trib',sub:null,btn:['make_'+k,'作る印を付ける'],how:`「${ITEMS[k].n}を作る」の印が外れていて、職人が作らない(没収されると外れる)。「納め」の画面の「禁制品と防具」で印を付ける。`+s.how})}
+  for(const s of L){const k={gun:'musket',vest:'vest',plate:'plate'}[s.id];if(k&&S.make&&!S.make[k]&&s.pr[0]<s.pr[1])Object.assign(s,{wait:false,roles:null,tool:'trib',sub:null,btn:['make_'+k,'作る印を付ける'],how:`「${ITEMS[k].n}を作る」の印が外れていて、職人が作らない(没収されると外れる)。「納め」の画面の「禁制品と防具」で印を付ける。`+s.how})}
   const safe=tribSafe();
   for(const s of L){if(s.ok==null)s.ok=!!s.pr&&s.pr[0]>=s.pr[1];
     if(!s.ok&&!safe&&HEAVY.includes(s.id)){s.wait=true;s.roles=null;s.tool=null;s.sub=null;s.btn=null;s.how='先に今年の納めのめどを立てる(落とすと懲罰隊が来る)。それから: '+s.how}
